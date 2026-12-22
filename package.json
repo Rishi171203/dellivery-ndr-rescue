@@ -1,0 +1,26 @@
+{
+  "name": "dellivery-ndr-rescue",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @dellivery/backend",
+    "dev:web": "npm run dev --workspace @dellivery/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "start": "npm run start --workspace @dellivery/backend",
+    "smoke": "node scripts/smoke.mjs",
+    "test:postgres": "node scripts/assert-postgres-test-env.mjs && vitest run packages/backend/src/persistence/postgres.integration.test.ts",
+    "eval": "npm run eval --workspace @dellivery/backend",
+    "typecheck": "tsc --build",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

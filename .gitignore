@@ -1,0 +1,16 @@
+node_modules/
+**/dist/
+**/.tsbuild/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+/ndr_events.jsonl
+/sample_conversations.jsonl
+
+# Private challenge inputs and raw datasets
+/client_brief.md
+/kickoff_transcript.md
+/ndr_events.jsonl
+/sample_conversations.jsonl

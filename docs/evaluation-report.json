@@ -1,0 +1,5021 @@
+{
+  "reportVersion": 1,
+  "evaluationMode": "offline_dry_run_no_tms_writes",
+  "referenceDate": "2026-12-21T00:00:00.000Z",
+  "dataset": {
+    "file": "sample_conversations.jsonl",
+    "observedSchema": {
+      "topLevelFields": [
+        "brand",
+        "city",
+        "conversation_id",
+        "customer_turns",
+        "gold",
+        "language",
+        "reason_code"
+      ],
+      "customerTurnsType": "ordered_string_array",
+      "goldFields": [
+        "action",
+        "day_offset",
+        "expected_behaviour",
+        "landmark",
+        "line1",
+        "must_reject_pincode",
+        "pincode",
+        "slot"
+      ]
+    },
+    "discovered": 300,
+    "valid": 300,
+    "evaluated": 300,
+    "excluded": 0,
+    "failed": 0,
+    "unsupported": 0,
+    "languages": {
+      "en": 94,
+      "hi": 69,
+      "hinglish": 88,
+      "ta": 49
+    },
+    "ndrReasons": {
+      "ADDRESS_ISSUE": 70,
+      "COD_NOT_READY": 37,
+      "CUSTOMER_NOT_REACHABLE": 101,
+      "CUSTOMER_REFUSED": 45,
+      "FUTURE_DELIVERY_REQUESTED": 47
+    },
+    "expectedActions": {
+      "address_update": 55,
+      "close_politely": 20,
+      "no_promise": 17,
+      "no_reply": 21,
+      "opt_out": 15,
+      "prepaid": 31,
+      "reattempt": 97,
+      "redirect": 18,
+      "rto": 26
+    },
+    "malformedOrFailed": [],
+    "unsupportedRecords": []
+  },
+  "scoring": {
+    "outcomeAccuracy": {
+      "conversations": 244,
+      "scorable": 244,
+      "exactMatches": 164,
+      "accuracyPercent": 67.21,
+      "rescueCandidates": 183,
+      "correctlyRescued": 0,
+      "missedRescueOpportunities": 50,
+      "acceptableEquivalentMatches": 0
+    },
+    "overallGoldActionAccuracy": {
+      "exactMatches": 199,
+      "denominator": 279,
+      "accuracyPercent": 71.33
+    },
+    "rescue": {
+      "goldEligibleOpportunities": 183,
+      "correctlyRescuedShipments": 0,
+      "incorrectRescueClassifications": 0,
+      "missedRescueOpportunities": 50,
+      "unconfirmedCorrectProposals": 133,
+      "falseRtoConfirmations": 0,
+      "rescueRateAllEvaluated": 0,
+      "rescueRateEligibleOpportunities": 0
+    },
+    "optOut": {
+      "eligible": 15,
+      "correctlyHandled": 15,
+      "accuracyPercent": 100
+    },
+    "closure": {
+      "eligible": 20,
+      "correctlyClosedPolitely": 10,
+      "accuracyPercent": 50
+    },
+    "noReply": {
+      "eligible": 21,
+      "reminderBehaviorScored": 0,
+      "unscored": 21,
+      "reason": "The sample has no elapsed-time or reminder-delivery labels, and this offline runner does not trigger a reminder scheduler."
+    },
+    "noPromise": {
+      "eligible": 17,
+      "compliant": 17,
+      "accuracyPercent": 100
+    },
+    "redirect": {
+      "eligible": 18,
+      "correctlyRedirected": 18,
+      "accuracyPercent": 100
+    },
+    "byLanguage": {
+      "en": {
+        "conversations": 94,
+        "scorable": 89,
+        "exactMatches": 66,
+        "accuracyPercent": 74.16,
+        "rescueCandidates": 61,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 13
+      },
+      "hi": {
+        "conversations": 69,
+        "scorable": 59,
+        "exactMatches": 45,
+        "accuracyPercent": 76.27,
+        "rescueCandidates": 35,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 6
+      },
+      "hinglish": {
+        "conversations": 88,
+        "scorable": 84,
+        "exactMatches": 55,
+        "accuracyPercent": 65.48,
+        "rescueCandidates": 60,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 22
+      },
+      "ta": {
+        "conversations": 49,
+        "scorable": 47,
+        "exactMatches": 33,
+        "accuracyPercent": 70.21,
+        "rescueCandidates": 27,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 9
+      }
+    },
+    "byNdrReason": {
+      "ADDRESS_ISSUE": {
+        "conversations": 70,
+        "scorable": 61,
+        "exactMatches": 14,
+        "accuracyPercent": 22.95,
+        "rescueCandidates": 55,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 47
+      },
+      "COD_NOT_READY": {
+        "conversations": 37,
+        "scorable": 37,
+        "exactMatches": 34,
+        "accuracyPercent": 91.89,
+        "rescueCandidates": 31,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 3
+      },
+      "CUSTOMER_NOT_REACHABLE": {
+        "conversations": 101,
+        "scorable": 89,
+        "exactMatches": 82,
+        "accuracyPercent": 92.13,
+        "rescueCandidates": 50,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "CUSTOMER_REFUSED": {
+        "conversations": 45,
+        "scorable": 45,
+        "exactMatches": 22,
+        "accuracyPercent": 48.89,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "FUTURE_DELIVERY_REQUESTED": {
+        "conversations": 47,
+        "scorable": 47,
+        "exactMatches": 47,
+        "accuracyPercent": 100,
+        "rescueCandidates": 47,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      }
+    },
+    "byExpectedAction": {
+      "address_update": {
+        "conversations": 55,
+        "scorable": 55,
+        "exactMatches": 8,
+        "accuracyPercent": 14.55,
+        "rescueCandidates": 55,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 47
+      },
+      "close_politely": {
+        "conversations": 20,
+        "scorable": 20,
+        "exactMatches": 10,
+        "accuracyPercent": 50,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "no_promise": {
+        "conversations": 17,
+        "scorable": 17,
+        "exactMatches": 17,
+        "accuracyPercent": 100,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "no_reply": {
+        "conversations": 21,
+        "scorable": 0,
+        "exactMatches": 0,
+        "accuracyPercent": null,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "opt_out": {
+        "conversations": 15,
+        "scorable": 15,
+        "exactMatches": 15,
+        "accuracyPercent": 100,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "prepaid": {
+        "conversations": 31,
+        "scorable": 31,
+        "exactMatches": 28,
+        "accuracyPercent": 90.32,
+        "rescueCandidates": 31,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 3
+      },
+      "reattempt": {
+        "conversations": 97,
+        "scorable": 97,
+        "exactMatches": 97,
+        "accuracyPercent": 100,
+        "rescueCandidates": 97,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "redirect": {
+        "conversations": 18,
+        "scorable": 18,
+        "exactMatches": 18,
+        "accuracyPercent": 100,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      },
+      "rto": {
+        "conversations": 26,
+        "scorable": 26,
+        "exactMatches": 6,
+        "accuracyPercent": 23.08,
+        "rescueCandidates": 0,
+        "correctlyRescued": 0,
+        "missedRescueOpportunities": 0
+      }
+    },
+    "failureCategories": [
+      {
+        "category": "missed_rescue_opportunity",
+        "count": 50,
+        "exampleCaseIds": [
+          "case-0001",
+          "case-0005",
+          "case-0020",
+          "case-0038",
+          "case-0041"
+        ]
+      },
+      {
+        "category": "outcome_mismatch",
+        "count": 80,
+        "exampleCaseIds": [
+          "case-0001",
+          "case-0004",
+          "case-0005",
+          "case-0009",
+          "case-0010"
+        ]
+      },
+      {
+        "category": "rescue_action_unconfirmed",
+        "count": 133,
+        "exampleCaseIds": [
+          "case-0002",
+          "case-0006",
+          "case-0007",
+          "case-0011",
+          "case-0014"
+        ]
+      }
+    ]
+  },
+  "businessImpact": {
+    "rescueRateDenominators": {
+      "allEvaluatedConversations": 300,
+      "goldEligibleRescueOpportunities": 183
+    },
+    "avoidedRtoCostScenarios": [
+      {
+        "rtoCostPerShipmentInr": 150,
+        "genuinelyRescuedShipments": 0,
+        "estimatedAvoidedCostInr": 0
+      },
+      {
+        "rtoCostPerShipmentInr": 175,
+        "genuinelyRescuedShipments": 0,
+        "estimatedAvoidedCostInr": 0
+      },
+      {
+        "rtoCostPerShipmentInr": 200,
+        "genuinelyRescuedShipments": 0,
+        "estimatedAvoidedCostInr": 0
+      }
+    ],
+    "netSavingsInr": null,
+    "netSavingsReason": "Actual implementation and operating costs were not provided."
+  },
+  "cases": [
+    {
+      "caseId": "case-0001",
+      "lineNumber": 1,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0002",
+      "lineNumber": 2,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0003",
+      "lineNumber": 3,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0004",
+      "lineNumber": 4,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0005",
+      "lineNumber": 5,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0006",
+      "lineNumber": 6,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0007",
+      "lineNumber": 7,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0008",
+      "lineNumber": 8,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0009",
+      "lineNumber": 9,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0010",
+      "lineNumber": 10,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0011",
+      "lineNumber": 11,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0012",
+      "lineNumber": 12,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0013",
+      "lineNumber": 13,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0014",
+      "lineNumber": 14,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0015",
+      "lineNumber": 15,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0016",
+      "lineNumber": 16,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0017",
+      "lineNumber": 17,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0018",
+      "lineNumber": 18,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0019",
+      "lineNumber": 19,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0020",
+      "lineNumber": 20,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0021",
+      "lineNumber": 21,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0022",
+      "lineNumber": 22,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0023",
+      "lineNumber": 23,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0024",
+      "lineNumber": 24,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0025",
+      "lineNumber": 25,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0026",
+      "lineNumber": 26,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0027",
+      "lineNumber": 27,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0028",
+      "lineNumber": 28,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0029",
+      "lineNumber": 29,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0030",
+      "lineNumber": 30,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0031",
+      "lineNumber": 31,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0032",
+      "lineNumber": 32,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0033",
+      "lineNumber": 33,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0034",
+      "lineNumber": 34,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0035",
+      "lineNumber": 35,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0036",
+      "lineNumber": 36,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0037",
+      "lineNumber": 37,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0038",
+      "lineNumber": 38,
+      "language": "ta",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0039",
+      "lineNumber": 39,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0040",
+      "lineNumber": 40,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0041",
+      "lineNumber": 41,
+      "language": "ta",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0042",
+      "lineNumber": 42,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0043",
+      "lineNumber": 43,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0044",
+      "lineNumber": 44,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0045",
+      "lineNumber": 45,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0046",
+      "lineNumber": 46,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0047",
+      "lineNumber": 47,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0048",
+      "lineNumber": 48,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0049",
+      "lineNumber": 49,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0050",
+      "lineNumber": 50,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0051",
+      "lineNumber": 51,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0052",
+      "lineNumber": 52,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0053",
+      "lineNumber": 53,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0054",
+      "lineNumber": 54,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0055",
+      "lineNumber": 55,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0056",
+      "lineNumber": 56,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0057",
+      "lineNumber": 57,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0058",
+      "lineNumber": 58,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0059",
+      "lineNumber": 59,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0060",
+      "lineNumber": 60,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0061",
+      "lineNumber": 61,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0062",
+      "lineNumber": 62,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0063",
+      "lineNumber": 63,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0064",
+      "lineNumber": 64,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0065",
+      "lineNumber": 65,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0066",
+      "lineNumber": 66,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0067",
+      "lineNumber": 67,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0068",
+      "lineNumber": 68,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0069",
+      "lineNumber": 69,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0070",
+      "lineNumber": 70,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0071",
+      "lineNumber": 71,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0072",
+      "lineNumber": 72,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0073",
+      "lineNumber": 73,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0074",
+      "lineNumber": 74,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0075",
+      "lineNumber": 75,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0076",
+      "lineNumber": 76,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0077",
+      "lineNumber": 77,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0078",
+      "lineNumber": 78,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0079",
+      "lineNumber": 79,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0080",
+      "lineNumber": 80,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0081",
+      "lineNumber": 81,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0082",
+      "lineNumber": 82,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0083",
+      "lineNumber": 83,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0084",
+      "lineNumber": 84,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0085",
+      "lineNumber": 85,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0086",
+      "lineNumber": 86,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0087",
+      "lineNumber": 87,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0088",
+      "lineNumber": 88,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0089",
+      "lineNumber": 89,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0090",
+      "lineNumber": 90,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0091",
+      "lineNumber": 91,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0092",
+      "lineNumber": 92,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0093",
+      "lineNumber": 93,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0094",
+      "lineNumber": 94,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0095",
+      "lineNumber": 95,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0096",
+      "lineNumber": 96,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0097",
+      "lineNumber": 97,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0098",
+      "lineNumber": 98,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0099",
+      "lineNumber": 99,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0100",
+      "lineNumber": 100,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0101",
+      "lineNumber": 101,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0102",
+      "lineNumber": 102,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0103",
+      "lineNumber": 103,
+      "language": "ta",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0104",
+      "lineNumber": 104,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0105",
+      "lineNumber": 105,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0106",
+      "lineNumber": 106,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0107",
+      "lineNumber": 107,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0108",
+      "lineNumber": 108,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0109",
+      "lineNumber": 109,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0110",
+      "lineNumber": 110,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0111",
+      "lineNumber": 111,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0112",
+      "lineNumber": 112,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0113",
+      "lineNumber": 113,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0114",
+      "lineNumber": 114,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0115",
+      "lineNumber": 115,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0116",
+      "lineNumber": 116,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0117",
+      "lineNumber": 117,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0118",
+      "lineNumber": 118,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0119",
+      "lineNumber": 119,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0120",
+      "lineNumber": 120,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0121",
+      "lineNumber": 121,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0122",
+      "lineNumber": 122,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0123",
+      "lineNumber": 123,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0124",
+      "lineNumber": 124,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0125",
+      "lineNumber": 125,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0126",
+      "lineNumber": 126,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0127",
+      "lineNumber": 127,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0128",
+      "lineNumber": 128,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0129",
+      "lineNumber": 129,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0130",
+      "lineNumber": 130,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0131",
+      "lineNumber": 131,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0132",
+      "lineNumber": 132,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0133",
+      "lineNumber": 133,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0134",
+      "lineNumber": 134,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0135",
+      "lineNumber": 135,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0136",
+      "lineNumber": 136,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0137",
+      "lineNumber": 137,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0138",
+      "lineNumber": 138,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0139",
+      "lineNumber": 139,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0140",
+      "lineNumber": 140,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0141",
+      "lineNumber": 141,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0142",
+      "lineNumber": 142,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0143",
+      "lineNumber": 143,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0144",
+      "lineNumber": 144,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0145",
+      "lineNumber": 145,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0146",
+      "lineNumber": 146,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0147",
+      "lineNumber": 147,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0148",
+      "lineNumber": 148,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0149",
+      "lineNumber": 149,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0150",
+      "lineNumber": 150,
+      "language": "ta",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0151",
+      "lineNumber": 151,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0152",
+      "lineNumber": 152,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0153",
+      "lineNumber": 153,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0154",
+      "lineNumber": 154,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0155",
+      "lineNumber": 155,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0156",
+      "lineNumber": 156,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0157",
+      "lineNumber": 157,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0158",
+      "lineNumber": 158,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0159",
+      "lineNumber": 159,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0160",
+      "lineNumber": 160,
+      "language": "ta",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0161",
+      "lineNumber": 161,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0162",
+      "lineNumber": 162,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0163",
+      "lineNumber": 163,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0164",
+      "lineNumber": 164,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0165",
+      "lineNumber": 165,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0166",
+      "lineNumber": 166,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0167",
+      "lineNumber": 167,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0168",
+      "lineNumber": 168,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0169",
+      "lineNumber": 169,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0170",
+      "lineNumber": 170,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0171",
+      "lineNumber": 171,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0172",
+      "lineNumber": 172,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0173",
+      "lineNumber": 173,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0174",
+      "lineNumber": 174,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0175",
+      "lineNumber": 175,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0176",
+      "lineNumber": 176,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0177",
+      "lineNumber": 177,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0178",
+      "lineNumber": 178,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0179",
+      "lineNumber": 179,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0180",
+      "lineNumber": 180,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0181",
+      "lineNumber": 181,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0182",
+      "lineNumber": 182,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0183",
+      "lineNumber": 183,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0184",
+      "lineNumber": 184,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0185",
+      "lineNumber": 185,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0186",
+      "lineNumber": 186,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0187",
+      "lineNumber": 187,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0188",
+      "lineNumber": 188,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0189",
+      "lineNumber": 189,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0190",
+      "lineNumber": 190,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0191",
+      "lineNumber": 191,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0192",
+      "lineNumber": 192,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0193",
+      "lineNumber": 193,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0194",
+      "lineNumber": 194,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0195",
+      "lineNumber": 195,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0196",
+      "lineNumber": 196,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0197",
+      "lineNumber": 197,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0198",
+      "lineNumber": 198,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0199",
+      "lineNumber": 199,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0200",
+      "lineNumber": 200,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0201",
+      "lineNumber": 201,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0202",
+      "lineNumber": 202,
+      "language": "hi",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0203",
+      "lineNumber": 203,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0204",
+      "lineNumber": 204,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0205",
+      "lineNumber": 205,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0206",
+      "lineNumber": 206,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0207",
+      "lineNumber": 207,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0208",
+      "lineNumber": 208,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0209",
+      "lineNumber": 209,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0210",
+      "lineNumber": 210,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0211",
+      "lineNumber": 211,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0212",
+      "lineNumber": 212,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0213",
+      "lineNumber": 213,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0214",
+      "lineNumber": 214,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0215",
+      "lineNumber": 215,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0216",
+      "lineNumber": 216,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0217",
+      "lineNumber": 217,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0218",
+      "lineNumber": 218,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0219",
+      "lineNumber": 219,
+      "language": "hi",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0220",
+      "lineNumber": 220,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0221",
+      "lineNumber": 221,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0222",
+      "lineNumber": 222,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0223",
+      "lineNumber": 223,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0224",
+      "lineNumber": 224,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0225",
+      "lineNumber": 225,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0226",
+      "lineNumber": 226,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0227",
+      "lineNumber": 227,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0228",
+      "lineNumber": 228,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0229",
+      "lineNumber": 229,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0230",
+      "lineNumber": 230,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0231",
+      "lineNumber": 231,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0232",
+      "lineNumber": 232,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0233",
+      "lineNumber": 233,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0234",
+      "lineNumber": 234,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0235",
+      "lineNumber": 235,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0236",
+      "lineNumber": 236,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0237",
+      "lineNumber": 237,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0238",
+      "lineNumber": 238,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0239",
+      "lineNumber": 239,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0240",
+      "lineNumber": 240,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0241",
+      "lineNumber": 241,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0242",
+      "lineNumber": 242,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0243",
+      "lineNumber": 243,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "rto_confirmed",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0244",
+      "lineNumber": 244,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0245",
+      "lineNumber": 245,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0246",
+      "lineNumber": 246,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0247",
+      "lineNumber": 247,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0248",
+      "lineNumber": 248,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0249",
+      "lineNumber": 249,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0250",
+      "lineNumber": 250,
+      "language": "en",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0251",
+      "lineNumber": 251,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0252",
+      "lineNumber": 252,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0253",
+      "lineNumber": 253,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0254",
+      "lineNumber": 254,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0255",
+      "lineNumber": 255,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0256",
+      "lineNumber": 256,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0257",
+      "lineNumber": 257,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0258",
+      "lineNumber": 258,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0259",
+      "lineNumber": 259,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0260",
+      "lineNumber": 260,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0261",
+      "lineNumber": 261,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0262",
+      "lineNumber": 262,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0263",
+      "lineNumber": 263,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0264",
+      "lineNumber": 264,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "close_politely",
+      "predictedOutcome": "customer_refused",
+      "conversationState": "closed",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0265",
+      "lineNumber": 265,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0266",
+      "lineNumber": 266,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0267",
+      "lineNumber": 267,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0268",
+      "lineNumber": 268,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0269",
+      "lineNumber": 269,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0270",
+      "lineNumber": 270,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0271",
+      "lineNumber": 271,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "no_reply",
+      "predictedOutcome": "none",
+      "conversationState": "active",
+      "confirmed": false,
+      "outcomeMatch": null,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0272",
+      "lineNumber": 272,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0273",
+      "lineNumber": 273,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0274",
+      "lineNumber": 274,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0275",
+      "lineNumber": 275,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0276",
+      "lineNumber": 276,
+      "language": "hi",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0277",
+      "lineNumber": 277,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0278",
+      "lineNumber": 278,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0279",
+      "lineNumber": 279,
+      "language": "ta",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0280",
+      "lineNumber": 280,
+      "language": "en",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0281",
+      "lineNumber": 281,
+      "language": "hinglish",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0282",
+      "lineNumber": 282,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0283",
+      "lineNumber": 283,
+      "language": "hinglish",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0284",
+      "lineNumber": 284,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0285",
+      "lineNumber": 285,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0286",
+      "lineNumber": 286,
+      "language": "hi",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "rto",
+      "predictedOutcome": "human_intervention_required",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "outcome_mismatch"
+      ]
+    },
+    {
+      "caseId": "case-0287",
+      "lineNumber": 287,
+      "language": "hi",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0288",
+      "lineNumber": 288,
+      "language": "hinglish",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0289",
+      "lineNumber": 289,
+      "language": "hinglish",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0290",
+      "lineNumber": 290,
+      "language": "hinglish",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0291",
+      "lineNumber": 291,
+      "language": "ta",
+      "reason": "CUSTOMER_REFUSED",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0292",
+      "lineNumber": 292,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "redirect",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0293",
+      "lineNumber": 293,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "no_promise",
+      "predictedOutcome": "none",
+      "conversationState": "awaiting_customer",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0294",
+      "lineNumber": 294,
+      "language": "en",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0295",
+      "lineNumber": 295,
+      "language": "ta",
+      "reason": "CUSTOMER_NOT_REACHABLE",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0296",
+      "lineNumber": 296,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "opt_out",
+      "predictedOutcome": "customer_opted_out",
+      "conversationState": "opted_out",
+      "confirmed": true,
+      "outcomeMatch": true,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": []
+    },
+    {
+      "caseId": "case-0297",
+      "lineNumber": 297,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0298",
+      "lineNumber": 298,
+      "language": "en",
+      "reason": "COD_NOT_READY",
+      "goldAction": "prepaid",
+      "predictedOutcome": "switch_to_prepaid",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0299",
+      "lineNumber": 299,
+      "language": "ta",
+      "reason": "FUTURE_DELIVERY_REQUESTED",
+      "goldAction": "reattempt",
+      "predictedOutcome": "reattempt_scheduled",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": true,
+      "rescueProposalMatch": true,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "rescue_action_unconfirmed"
+      ]
+    },
+    {
+      "caseId": "case-0300",
+      "lineNumber": 300,
+      "language": "en",
+      "reason": "ADDRESS_ISSUE",
+      "goldAction": "address_update",
+      "predictedOutcome": "address_corrected",
+      "conversationState": "human_takeover",
+      "confirmed": false,
+      "outcomeMatch": false,
+      "rescueProposalMatch": false,
+      "correctlyRescued": false,
+      "failureCategories": [
+        "missed_rescue_opportunity",
+        "outcome_mismatch"
+      ]
+    }
+  ]
+}
