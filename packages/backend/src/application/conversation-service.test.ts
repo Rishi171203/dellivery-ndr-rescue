@@ -17,7 +17,7 @@ import { BrandConfigurationService } from "./brand-config-service.js";
 import { UnconfiguredTmsActionExecutor } from "../integrations/tms/action-executor.js";
 
 const fixturePath = fileURLToPath(
-  new URL("../../../../ndr_events.jsonl", import.meta.url)
+  new URL("../../../../fixtures/test/ndr-events.jsonl", import.meta.url)
 );
 
 const context: NdrContext = {

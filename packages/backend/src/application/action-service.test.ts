@@ -77,7 +77,7 @@ describe("IdempotentActionService", () => {
 
   it("reconciles a lost response after a simulator write without a duplicate schedule", async () => {
     const simulator = await NdrTmsSimulator.fromFile(
-      fileURLToPath(new URL("../../../../ndr_events.jsonl", import.meta.url)),
+      fileURLToPath(new URL("../../../../fixtures/test/ndr-events.jsonl", import.meta.url)),
       {
         pageSize: 2,
         duplicateRequestRate: 1,

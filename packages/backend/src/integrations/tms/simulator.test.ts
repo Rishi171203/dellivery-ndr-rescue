@@ -4,18 +4,18 @@ import { NdrTmsSimulator } from "./simulator.js";
 import { TmsRequestError } from "./request-policy.js";
 
 const fixturePath = fileURLToPath(
-  new URL("../../../../../ndr_events.jsonl", import.meta.url)
+  new URL("../../../../../fixtures/test/ndr-events.jsonl", import.meta.url)
 );
 
 describe("NDR TMS simulator", () => {
-  it("loads the read-only assignment fixture and paginates NDR events", async () => {
+  it("loads the synthetic test fixture and paginates NDR events", async () => {
     const simulator = await NdrTmsSimulator.fromFile(fixturePath, { pageSize: 2 });
     const first = await simulator.listNdrEvents();
     const second = await simulator.listNdrEvents(
       first.nextCursor
     );
 
-    expect(simulator.size).toBe(2_000);
+    expect(simulator.size).toBe(4);
     expect(first.items).toHaveLength(2);
     expect(first.nextCursor).toBe("2");
     expect(second.items).toHaveLength(2);
