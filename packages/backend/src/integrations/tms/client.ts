@@ -1,4 +1,4 @@
-import type { NdrEvent, Shipment } from "@dellivery/shared";
+import type { NdrEvent, OpsShipment, Shipment } from "@dellivery/shared";
 
 export interface NdrContext {
   shipment: Shipment;
@@ -17,6 +17,15 @@ export interface NdrFeedClient {
     cursor?: string,
     signal?: AbortSignal
   ): Promise<TmsPage<NdrEvent>>;
+}
+
+export interface OpsShipmentPage extends TmsPage<OpsShipment> {
+  total?: number;
+  fingerprints?: Array<{ id: string; digest: string }>;
+}
+
+export interface OpsShipmentFeedClient {
+  listOpsShipments(cursor?: string, signal?: AbortSignal): Promise<OpsShipmentPage>;
 }
 
 export interface TmsClient {

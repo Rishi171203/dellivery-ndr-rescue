@@ -1,6 +1,6 @@
 # TMS integration readiness
 
-**Status: read-only real adapter implemented; no live request has been run through this application.** The simulator and its existing write behavior remain available in simulator mode. Production defaults to `unconfigured`; real mode must be explicitly configured and never falls back to the simulator.
+**Status: read-only real adapter and dashboard integration implemented; live connectivity remains unverified.** The simulator and its existing write behavior remain available in simulator mode. Production defaults to `unconfigured`; real mode must be explicitly configured and never falls back to the simulator.
 
 ## Verified read contract and source
 
@@ -99,3 +99,9 @@ PostgreSQL bootstrap is idempotent SQL executed transactionally on startup, not 
 Schema review and integration tests verify the repository's primary/unique keys, message/takeover/job foreign keys, selected timeline/due-job indexes, and `FOR UPDATE SKIP LOCKED` worker claiming. Tests exercised repeated bootstrap, conversation/message/timeline/recovery state, brand configuration, opt-out, jobs and worker cursor across a backend restart; competing claims, lease reclaim, retry counts, cancellation, reminder suppression, rollback after transaction/connection failure, and fail-closed startup. The suite uses synthetic rows only and is guarded to loopback URLs for the exact dedicated test database. It does not establish PostgreSQL 18 compatibility, production load/performance, a hosted service, or live TMS/outbound messaging.
 
 **Deployment boundary:** local simulator flow is verified only after the listed smoke command passes. A public production demo that supports evaluator conversation creation requires configured real-read credentials; real write-back and outbound customer messaging remain unsupported. Do not expose the unauthenticated development server publicly. No live adapter request, WhatsApp/SMS, payment, hosted/production PostgreSQL service, or external deployment capability is claimed; local PostgreSQL 17 persistence and worker behavior have been integration-tested.
+
+## Read-only operations dashboard integration
+
+The operations shipment list and metrics now use the real open-NDR feed when supplied by the real adapter. The service follows bounded pagination, deduplicates by AWB using the latest attempt, merges persisted conversation and action information, then filters and paginates the result. The simulator remains the source in simulator mode.
+
+Successful feed snapshots are cached for 15 seconds and concurrent loads are coalesced. A failed page fails the request without returning a partial snapshot. The feed remains subject to the adapter rate limit and the 1,000-page bound. Large feeds may take time to load. Mocked tests cover real-mode mapping, pagination, empty feeds, failures and repeated cursors. No live read or write was performed for this change, and no outreach was enabled.

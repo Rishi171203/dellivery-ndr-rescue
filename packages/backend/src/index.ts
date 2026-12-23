@@ -68,6 +68,7 @@ async function main(): Promise<void> {
           }
         : {}),
       ...(ndrFeedClient ? { ndrFeedClient } : {}),
+      ...(liveTms ? { opsShipmentFeed: liveTms } : {}),
       outreachWorker: {
         enabled: config.OUTREACH_WORKER_ENABLED,
         pollIntervalMs: config.OUTREACH_POLL_INTERVAL_MS,

@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import type { DeliveryFailureReason, NdrEvent } from "@dellivery/shared";
+import type { DeliveryFailureReason, NdrEvent, OpsShipment } from "@dellivery/shared";
 import { classifyNdrReason } from "../../domain/ndr-classifier.js";
-import type { NdrContext, NdrFeedClient, TmsClient, TmsPage } from "./client.js";
+import type { NdrContext, NdrFeedClient, OpsShipmentFeedClient, OpsShipmentPage, TmsClient, TmsPage } from "./client.js";
 import { TmsCredentialMismatchError } from "./client.js";
 import {
   SlidingWindowRateLimiter,
@@ -72,7 +72,7 @@ export class TmsResponseValidationError extends Error {
   }
 }
 
-export class DelliveryReadClient implements TmsClient, NdrFeedClient {
+export class DelliveryReadClient implements TmsClient, NdrFeedClient, OpsShipmentFeedClient {
   private readonly baseUrl: URL;
   private readonly credentialScope: string;
   private readonly tenantScopeId: string;
@@ -133,6 +133,45 @@ export class DelliveryReadClient implements TmsClient, NdrFeedClient {
     const records = deduplicateRecords(page.data);
     return {
       items: records.map((record) => this.toEvent(record)),
+      ...(page.next_page === null ? {} : { nextCursor: String(page.next_page) })
+    };
+  }
+
+  async listOpsShipments(cursor?: string, signal?: AbortSignal): Promise<OpsShipmentPage> {
+    const pageNumber = cursor === undefined ? 1 : Number(cursor);
+    if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || pageNumber > MAX_PAGES_PER_LOOKUP) {
+      throw new TmsResponseValidationError();
+    }
+    const page = await this.fetchPage(pageNumber, undefined, signal);
+    const expectedCount = Math.min(page.per_page, Math.max(0, page.total - (pageNumber - 1) * page.per_page));
+    const expectedNext = pageNumber * page.per_page < page.total ? pageNumber + 1 : null;
+    if (page.per_page !== PAGE_SIZE || page.data.length !== expectedCount || page.next_page !== expectedNext) {
+      throw new TmsResponseValidationError();
+    }
+    const records = deduplicateRecords(page.data);
+    const fingerprints = records.map(record => ({
+      id: record.ndr_id,
+      digest: createHash("sha256").update(JSON.stringify(record)).digest("hex")
+    }));
+    const shipments = records.map((record): OpsShipment => {
+      const context = this.toContext(record);
+      return {
+        awb: context.shipment.awb,
+        brand: context.shipment.brand,
+        reason: context.ndrEvent.reason,
+        attemptedAt: context.ndrEvent.attemptedAt,
+        attemptNumber: context.ndrEvent.attemptNumber,
+        paymentMode: context.shipment.paymentMode,
+        codAmount: context.shipment.codAmount,
+        status: "ndr_open",
+        shipmentStatus: "ndr_open",
+        language: context.shipment.customer.preferredLanguage ?? "unknown"
+      };
+    });
+    return {
+      items: shipments,
+      fingerprints,
+      total: page.total,
       ...(page.next_page === null ? {} : { nextCursor: String(page.next_page) })
     };
   }

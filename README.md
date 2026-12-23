@@ -49,7 +49,7 @@ To enable it locally, set `OUTREACH_WORKER_ENABLED=true` in `.env` and run `npm 
 npm test -- --run packages/backend/src/application/outreach-worker.test.ts
 ```
 
-The Automation section reads actual jobs from the authenticated `GET /api/ops/outreach/jobs` endpoint, masks shipment/conversation references, shows safe error summaries and last-attempt times, and refreshes from backend storage. Operators can cancel pending jobs through `POST /api/ops/outreach/jobs/:id/cancel` and retry only retry-exhausted failed jobs through `POST /api/ops/outreach/jobs/:id/retry`; the authenticated backend atomically rejects other transitions. A manual retry reuses the same job and preserves its total attempt count. PostgreSQL persistence, restart durability, competing worker claims, lease recovery, retry/cancel transitions, and reminder suppression have been integration-tested against an isolated PostgreSQL 17 database. Without `DATABASE_URL`, local jobs use in-memory storage and are lost on restart. The worker is currently simulator-only and disabled by default; real TMS and external messaging remain unconfigured.
+The Automation section reads actual jobs from the authenticated `GET /api/ops/outreach/jobs` endpoint, masks shipment/conversation references, shows safe error summaries and last-attempt times, and refreshes from backend storage. Operators can cancel pending jobs through `POST /api/ops/outreach/jobs/:id/cancel` and retry only retry-exhausted failed jobs through `POST /api/ops/outreach/jobs/:id/retry`; the authenticated backend atomically rejects other transitions. A manual retry reuses the same job and preserves its total attempt count. PostgreSQL persistence, restart durability, competing worker claims, lease recovery, retry/cancel transitions, and reminder suppression have been integration-tested against an isolated PostgreSQL 17 database. Without `DATABASE_URL`, local jobs use in-memory storage and are lost on restart. The worker is currently simulator-only and disabled by default; external messaging remains unconfigured.
 
 ## Local demo and reset
 
@@ -134,3 +134,9 @@ On another local PostgreSQL installation, create an empty dedicated database nam
 | `VITE_DEV_API_URL` | Local Vite proxy target, default `http://127.0.0.1:3000`. |
 
 GitHub Actions runs dependency installation, unit tests, PostgreSQL integration tests against a temporary PostgreSQL 17 service, typecheck, build, offline evaluation, and smoke checks without production credentials. No lint script is configured. The real adapter's authenticated live read has not been tested by this application; TMS writes, real outbound messaging, an external identity provider, and an external deployment have not been verified or configured.
+
+## Read-only operations dashboard
+
+In real mode, the operations shipment list and metrics read the open NDR feed through the configured read-only TMS adapter. The dashboard identifies this mode as TMS READ-ONLY. Shipment filters and pagination apply after the feed is collected and deduplicated by AWB, keeping the latest attempt. Conversation and action details come from application storage.
+
+The backend coalesces concurrent feed loads and caches successful results for 15 seconds. A failed or incomplete feed load returns an error and is retried on a later request. Collection is bounded to 1,000 pages and remains subject to the adapter rate limit. Large feeds may take time to load. Real mode does not enable outreach or TMS writes. Live connectivity requires verification with an authorized deployment.

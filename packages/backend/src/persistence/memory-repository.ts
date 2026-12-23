@@ -308,6 +308,7 @@ export class MemoryConversationRepository
   ): Promise<void> {
     const operation = this.operations.get(idempotencyKey);
     if (!operation) throw new Error("Action operation was not claimed");
+    this.operations.delete(idempotencyKey);
     this.operations.set(idempotencyKey, {
       ...operation,
       status: result.status,

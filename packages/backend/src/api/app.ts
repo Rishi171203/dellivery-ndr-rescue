@@ -6,7 +6,7 @@ import type {
 } from "../persistence/repository.js";
 import { MemoryConversationRepository } from "../persistence/memory-repository.js";
 import type { TmsClient } from "../integrations/tms/client.js";
-import type { NdrFeedClient } from "../integrations/tms/client.js";
+import type { NdrFeedClient, OpsShipmentFeedClient } from "../integrations/tms/client.js";
 import { UnconfiguredTmsClient } from "../integrations/tms/client.js";
 import type { TmsActionExecutor } from "../integrations/tms/action-executor.js";
 import { UnconfiguredTmsActionExecutor } from "../integrations/tms/action-executor.js";
@@ -14,7 +14,7 @@ import type { AddressValidator } from "../domain/validation.js";
 import type { NdrTmsSimulator } from "../integrations/tms/simulator.js";
 import { ConversationService } from "../application/conversation-service.js";
 import { IdempotentActionService } from "../application/action-service.js";
-import { OpsService } from "../application/ops-service.js";
+import { OpsFeedLoadingError, OpsService } from "../application/ops-service.js";
 import { BrandConfigurationService } from "../application/brand-config-service.js";
 import { OutreachWorker } from "../application/outreach-worker.js";
 import { registerEvaluationRoutes } from "./routes/evaluation.js";
@@ -27,6 +27,7 @@ export interface BuildAppOptions {
   addressValidator?: AddressValidator;
   simulator?: NdrTmsSimulator;
   ndrFeedClient?: NdrFeedClient;
+  opsShipmentFeed?: OpsShipmentFeedClient;
   optOutRecorder?: {
     recordOptOut(customerKey: string): Promise<void>;
     isOptedOut?(customerKey: string): boolean;
@@ -70,7 +71,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ...(options.addressValidator ? { addressValidator: options.addressValidator } : {}),
     ...(options.optOutRecorder ? { optOutRecorder: options.optOutRecorder } : {})
   });
-  const operations = new OpsService(conversations, repository, options.simulator);
+  const operations = new OpsService(conversations, repository, options.simulator, options.opsShipmentFeed);
   if (options.outreachWorker?.enabled && !options.ndrFeedClient) {
     throw new Error("The outreach worker requires an NDR feed client");
   }
@@ -118,6 +119,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       typeof error.statusCode === "number"
         ? error.statusCode
         : undefined;
+    if (error instanceof OpsFeedLoadingError) {
+      return reply.code(503).header("Retry-After", "5").send({ error: "Shipment feed is loading. Retry shortly." });
+    }
     if (statusCode && statusCode >= 400 && statusCode < 500) {
       return reply.code(statusCode).send({ error: "Request failed" });
     }

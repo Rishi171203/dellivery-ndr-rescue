@@ -21,7 +21,7 @@ type View = "operations" | "conversations" | "brands" | "automation" | "customer
 interface ApiStatus {
   service: "available";
   storage: "ephemeral" | "postgres";
-  tms: "simulator" | "unconfigured" | "configured";
+  tms: "simulator" | "real" | "unconfigured" | "configured";
   simulatorShipments: number;
   opsAuthRequired: boolean;
   operatorId: string;
@@ -537,7 +537,9 @@ export function App() {
 
   const statusText = status?.tms === "simulator"
     ? "LOCAL TMS SIMULATOR"
-    : status?.tms === "configured"
+    : status?.tms === "real"
+      ? "TMS READ-ONLY"
+      : status?.tms === "configured"
       ? "TMS ADAPTER"
       : "TMS NOT CONFIGURED";
 
@@ -663,8 +665,8 @@ export function App() {
           )}
 
           <section className="metrics-grid" aria-label="Live operations metrics">
-            <MetricCard label="Fixture shipments" value={metrics?.totalShipments} detail="Loaded from the pilot NDR dataset" />
-            <MetricCard label="Open NDR" value={metrics?.openNdr} detail="No simulator recovery state yet" />
+            <MetricCard label={status?.tms === "simulator" ? "Fixture shipments" : "NDR shipments"} value={metrics?.totalShipments} detail={status?.tms === "simulator" ? "Loaded from the pilot NDR dataset" : "Loaded from the open NDR feed"} />
+            <MetricCard label="Open NDR" value={metrics?.openNdr} detail="Shipments with open NDR status" />
             <MetricCard label="Active conversations" value={metrics?.activeConversations} detail="Awaiting customer or action" />
             <MetricCard label="Human takeovers" value={metrics?.humanTakeovers} detail="Automation paused" />
             <MetricCard label="Confirmed actions" value={metrics?.confirmedActions} detail="Application action records" />
@@ -1017,11 +1019,11 @@ export function App() {
             </div>
           </div>
           <div className="simulator-banner" role="status">
-            <strong>{status?.tms === "simulator" ? "Simulator activity" : "TMS not configured"}</strong>
+            <strong>{status?.tms === "simulator" ? "Simulator activity" : status?.tms === "real" ? "Read-only TMS" : "TMS not configured"}</strong>
             <span>
               {status?.tms === "simulator"
                 ? "Jobs and customer-demo messages are local simulator activity only. No WhatsApp/SMS delivery is connected."
-                : "No live TMS or outbound messaging provider is configured; this view only shows persisted application jobs."}
+                : status?.tms === "real" ? "This view shows persisted application jobs. Outreach depends on the worker setting." : "No live TMS or outbound messaging provider is configured; this view only shows persisted application jobs."}
             </span>
             <span className="fixture-count">
               {status?.storage === "postgres" ? "PostgreSQL storage" : "Ephemeral storage"}
