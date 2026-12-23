@@ -26,7 +26,7 @@ export interface ConversationRepository {
   create(
     conversation: Conversation,
     timelineEvents?: ShipmentTimelineEvent[]
-  ): Promise<void>;
+  ): Promise<{ conversation: Conversation; created: boolean }>;
   get(id: string): Promise<Conversation | undefined>;
   list(): Promise<Conversation[]>;
   save(

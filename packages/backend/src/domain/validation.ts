@@ -55,6 +55,17 @@ export interface ReattemptValidation {
   reason?: "date_out_of_range" | "sunday";
 }
 
+export function nextReattemptDate(now: Date): string {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(now).map(part => [part.type, part.value]));
+  const date = new Date([parts.year, parts.month, parts.day].join("-") + "T00:00:00.000Z");
+  date.setUTCDate(date.getUTCDate() + 3);
+  // A Sunday target falls back within the allowed window.
+  if (date.getUTCDay() === 0) date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 export function validateReattempt(
   date: string | undefined,
   slot: DeliverySlot | undefined,

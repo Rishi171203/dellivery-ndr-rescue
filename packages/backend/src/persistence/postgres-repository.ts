@@ -146,15 +146,15 @@ export class PostgresConversationRepository
   async create(
     conversation: Conversation,
     timelineEvents: ShipmentTimelineEvent[] = []
-  ): Promise<void> {
+  ): Promise<{ conversation: Conversation; created: boolean }> {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query(
+      const inserted = await client.query(
         `INSERT INTO conversations
          (id, awb, brand, customer_key, state, language, failure_reason, owner_operator_id,
           reminder_count, outcome, version, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT (id) DO NOTHING RETURNING id`,
         [
           conversation.id,
           conversation.awb,
@@ -171,9 +171,17 @@ export class PostgresConversationRepository
           conversation.updatedAt
         ]
       );
+      if (inserted.rowCount === 0) {
+        const existing = await client.query(this.conversationSelect + " WHERE c.id = $1 GROUP BY c.id", [conversation.id]);
+        if (!existing.rows[0]) throw new Error("Conflicting conversation is unavailable");
+        const persisted = mapConversation(existing.rows[0]);
+        await client.query("COMMIT");
+        return { conversation: persisted, created: false };
+      }
       await this.insertMessages(client, conversation.id, conversation.messages);
       await this.insertTimeline(client, timelineEvents);
       await client.query("COMMIT");
+      return { conversation, created: true };
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;

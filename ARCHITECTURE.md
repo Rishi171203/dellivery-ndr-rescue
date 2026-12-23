@@ -29,3 +29,11 @@ No external LLM provider is connected; customer messages and PII are not sent to
 ## Configuration and validation
 
 Set `TMS_MODE=real`, `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net`, and raw `TMS_API_KEY` in the backend process environment. Never place the key in frontend variables, source files, fixtures, logs, or documentation. The adapter's HTTP behavior is covered by local mocked-response tests; no live request through this implementation has been verified.
+
+## Submission scope
+
+The operations console uses the backend for shipment, conversation and brand data. Conversation state and action records can be persisted in PostgreSQL. The real TMS adapter reads NDR data. Simulator actions exercise the recovery workflow locally.
+
+Real TMS write operations require official endpoint, payload, response and idempotency specifications. No real write success or customer contact is implied by a simulator result. Offline evaluation uses an unconfigured action executor and reports confirmed rescues separately from matching proposals.
+
+The local walkthrough and verification commands are in README.md.

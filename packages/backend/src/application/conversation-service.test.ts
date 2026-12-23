@@ -81,7 +81,7 @@ describe("connected simulator conversation workflow", () => {
     const created = await service.create(event?.awb ?? "", "");
     const response = await service.sendMessage(
       created.conversation_id,
-      "Please try again tomorrow morning",
+      "Please reschedule in 3 days morning",
       "customer-message-1"
     );
     const conversation = await service.getConversation(created.conversation_id);
@@ -146,7 +146,7 @@ describe("connected simulator conversation workflow", () => {
 
     const reattempt = await service.sendMessage(
       created.conversation_id,
-      "Please try again tomorrow morning",
+      "Please reschedule in 3 days morning",
       "retry-request"
     );
     const conversation = await service.getConversation(created.conversation_id);
@@ -397,13 +397,14 @@ describe("connected simulator conversation workflow", () => {
       addressValidator: simulator
     });
     const created = await service.create(fixture.awb, "");
-    const response = await service.sendMessage(
+    await service.sendMessage(
       created.conversation_id,
       `house number 12 landmark Near the station pincode ${pincode}`,
       "address-1"
     );
 
-    expect(response.messages[0]?.text).toContain("not serviceable");
+    const confirmed = await service.sendMessage(created.conversation_id, "Yes", "confirm-address");
+    expect(confirmed.messages[0]?.text).toContain("not serviceable");
     expect((await service.getConversation(created.conversation_id))?.state)
       .toBe("awaiting_customer");
     expect(simulator.writesApplied).toBe(0);

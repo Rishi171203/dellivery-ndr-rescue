@@ -1,3 +1,4 @@
+
 import pg from "pg";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -12,12 +13,17 @@ import { NdrTmsSimulator } from "./integrations/tms/simulator.js";
 
 async function main(): Promise<void> {
   const config = readConfig();
-  const pool = config.DATABASE_URL ? new pg.Pool({ connectionString: config.DATABASE_URL }) : undefined;
+  const pool = config.DATABASE_URL
+    ? new pg.Pool({ connectionString: config.DATABASE_URL })
+    : undefined;
+
   let app: Awaited<ReturnType<typeof buildApp>> | undefined;
+
   try {
     const repository = pool
       ? new PostgresConversationRepository(pool)
       : new MemoryConversationRepository();
+
     if (repository instanceof PostgresConversationRepository) {
       await repository.initialize();
     }
@@ -43,18 +49,23 @@ async function main(): Promise<void> {
             }
           )
         : undefined;
+
     let liveTms: DelliveryReadClient | undefined;
+
     if (config.TMS_MODE === "real") {
       if (!config.TMS_API_KEY || !config.TMS_BASE_URL) {
         throw new Error("Real TMS configuration is incomplete");
       }
+
       liveTms = new DelliveryReadClient(config.TMS_API_KEY, {
         baseUrl: config.TMS_BASE_URL
       });
     }
+
     const tmsClient = simulator ?? liveTms ?? new UnconfiguredTmsClient();
     const tmsActionExecutor = simulator ?? new UnconfiguredTmsActionExecutor();
     const ndrFeedClient = simulator ?? liveTms;
+
     app = await buildApp({
       repository,
       tmsClient,
@@ -68,7 +79,12 @@ async function main(): Promise<void> {
           }
         : {}),
       ...(ndrFeedClient ? { ndrFeedClient } : {}),
-      ...(liveTms ? { opsShipmentFeed: liveTms } : {}),
+      ...(liveTms
+        ? {
+            opsShipmentFeed: liveTms,
+            opsNdrContextClient: liveTms
+          }
+        : {}),
       outreachWorker: {
         enabled: config.OUTREACH_WORKER_ENABLED,
         pollIntervalMs: config.OUTREACH_POLL_INTERVAL_MS,
@@ -85,19 +101,25 @@ async function main(): Promise<void> {
       ...(config.OPS_API_TOKEN ? { opsApiToken: config.OPS_API_TOKEN } : {}),
       ...(config.OPS_OPERATOR_ID ? { opsOperatorId: config.OPS_OPERATOR_ID } : {})
     });
+
     app.addHook("onClose", async () => {
       await pool?.end();
     });
+
     await app.listen({ port: config.PORT, host: "0.0.0.0" });
+
     let shuttingDown = false;
+
     const shutdown = () => {
       if (shuttingDown) return;
       shuttingDown = true;
+
       void app?.close().catch(() => {
         process.stderr.write("Backend shutdown failed.\n");
         process.exitCode = 1;
       });
     };
+
     process.once("SIGINT", shutdown);
     process.once("SIGTERM", shutdown);
   } catch (error) {
@@ -107,11 +129,14 @@ async function main(): Promise<void> {
     } catch {
       process.stderr.write("Backend resource cleanup failed.\n");
     }
+
     throw error;
   }
 }
 
 main().catch(() => {
-  process.stderr.write("Backend startup failed; check configuration and database availability.\n");
+  process.stderr.write(
+    "Backend startup failed; check configuration and database availability.\n"
+  );
   process.exitCode = 1;
 });

@@ -1,3 +1,4 @@
+import { nextReattemptDate } from "./validation.js";
 import type {
   DeliverySlot,
   ShipmentAddress,
@@ -18,6 +19,7 @@ export type CustomerIntent =
       address: Partial<ShipmentAddress>;
       replaceLine1?: boolean;
     }
+  | { type: "address_confirm" }
   | { type: "prepaid_request" }
   | { type: "reattempt_request"; date?: string; slot?: DeliverySlot }
   | { type: "unknown" };
@@ -25,6 +27,7 @@ export type CustomerIntent =
 export interface IntentContext {
   previousAssistantText?: string;
   addressCollection?: boolean;
+  addressConfirmation?: boolean;
   additionalOptOutPhrases?: readonly string[];
 }
 
@@ -34,7 +37,8 @@ function extractPincode(text: string): string | undefined {
 
 function cleanAddressLine(value: string): string {
   const qualifier = /(?:[,;.]|।|\s+)(?:landmark|near|close\s+to|opposite|behind|beside|next\s+to|ke\s+paas|paas|samne|peeche|pincode|pin\s*code|लैंडमार्क|नज़दीक|नजदीक|पास|सामने|पीछे|पिनकोड|அடையாளம்|அருகில்|எதிரில்|பின்னால்|பக்கத்தில்|அஞ்சல் குறியீடு)\s*[:#-]?/iu.exec(value);
-  const line = qualifier ? value.slice(0, qualifier.index) : value;
+  const line = (qualifier ? value.slice(0, qualifier.index) : value)
+    .replace(/(?:[,;]|\s+)\s*(?:thank you|thanks|please (?:use|update|deliver|send)|this is (?:correct|right)|dhanyavaad|shukriya|kripya)(?:\s.*)?$/iu, "");
   return line
     .replace(/^\s*(?:pincode|pin\s*code|पिनकोड|पिन\s*कोड|பின்குறியீடு|அஞ்சல்\s*குறியீடு)\s*[:#-]?\s*/iu, "")
     .replace(/^\s*(?:my|new|corrected|updated|delivery)\s+/i, "")
@@ -56,7 +60,8 @@ function extractLandmark(text: string): string | undefined {
     const match = pattern.exec(text);
     if (match?.[1]) {
       const landmark = match[1]
-        .replace(/\s+(?:pincode|pin\s*code|பின்குறியீடு|அஞ்சல் குறியீடு)\b.*$/iu, "")
+        .replace(/\s+(?:pincode|pin\s*code|பின்குறியீடு|அஞ்சல் குறியீடு|thank you|thanks|please)\s*[:#-]?.*$/iu, "")
+        .replace(/\s+\d{6}\s*$/u, "")
         .trim()
         .replace(/^[,;.\s]+|[,;.\s]+$/gu, "");
       if (landmark) return landmark;
@@ -78,10 +83,10 @@ function extractAddressLine(
 
   if (houseMatch?.index !== undefined) {
     const tail = text.slice(houseMatch.index).replace(
-      /^(?:house|flat|apartment|apt|door|building|block|floor|h\.?no\.?)\s*(?:no|number|#)?\s*[:#-]?\s*/iu,
+      /^(?:house|flat|apartment|apt|door|building|block|floor|h\.?no\.?)\s*(?:number|no\b|#)?\s*[:#-]?\s*/iu,
       ""
     ).replace(
-      /^ghar\s*(?:no|number|#)\s*[:#-]?\s*/iu,
+      /^ghar\s*(?:number|no\b|#)\s*[:#-]?\s*/iu,
       ""
     ).replace(
       /^(?:मकान|घर|फ्लैट|अपार्टमेंट|दरवाज़ा|दरवाजा|भवन|इमारत)\s*(?:नंबर|नं\.?)?\s*[:#-]?\s*/u,
@@ -129,6 +134,8 @@ function extractRequestedDate(
   language: SupportedLanguage,
   now: Date
 ): string | undefined {
+  const iso = text.match(/\b\d{4}-\d{2}-\d{2}\b/u)?.[0];
+  if (iso) return iso;
   let offset: number | undefined;
   if (/\b(today|aaj)\b|आज|இன்று/i.test(text)) offset = 0;
   else if (/\b(day after tomorrow|parso)\b|परसों|நாளை மறுநாள்/i.test(text)) offset = 2;
@@ -227,7 +234,7 @@ export function detectIntent(
   now: Date = new Date(),
   context: IntentContext = {}
 ): CustomerIntent {
-  const value = text.trim();
+  const value = text.trim().replace(/[०-९௦-௯]/gu, digit => String(digit.charCodeAt(0) - (digit >= "௦" ? 0x0be6 : 0x0966)));
   const normalizedOptOutValue = value
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -261,6 +268,25 @@ export function detectIntent(
   if (/\b(agent|human|person|operator|call me)\b/i.test(value) || /किसी से बात|மனிதர்/i.test(value)) {
     return { type: "human_request" };
   }
+  // Negated action phrases must not trigger a shipment mutation.
+  if (
+    /\b(?:do not|don't|dont|never)\s+(?:return|send|cancel|reschedule|switch|pay|deliver)\b/i.test(value) ||
+    /\b(?:not|no)\s+(?:prepaid|online payment|rto)\b/i.test(value) ||
+    /(?:वापस|रद्द|प्रीपेड|दोबारा)\s*(?:मत|नहीं|नही)|(?:मत|नहीं|नही)\s*(?:वापस भेज|रद्द कर|प्रीपेड)/u.test(value) ||
+    /(?:திருப்பி அனுப்ப|ரத்து செய்ய|முன்பணம் செலுத்த)\s*வேண்டாம்/u.test(value) ||
+    /\b(?:wapas|dobara)\s+(?:mat|nahi|nahin)\b/i.test(value)
+  ) {
+    return { type: "unknown" };
+  }
+  if (
+    /^(?:what is|what does|how does|how do|is there|is prepaid|is online payment)\b/i.test(value) &&
+    /\b(?:prepaid|payment|upi|rto|reschedule|delivery slot)\b/i.test(value)
+  ) {
+    return { type: "unknown" };
+  }
+  if (context.addressConfirmation && /^(?:yes|yeah|yep|sure|okay|ok|yes please|haan|han|ji|theek hai|bilkul|हाँ|हां|जी हाँ|ठीक है|ஆம்|சரி)[.!।\s]*$/iu.test(value)) {
+    return { type: "address_confirm" };
+  }
   if (
     /\b(return it|send it back|mark rto|return to origin)\b/i.test(value) ||
     /वापस भेजो|लौटा दो|திருப்பி அனுப்பு/i.test(value)
@@ -289,7 +315,7 @@ export function detectIntent(
     return { type: "prepaid_request" };
   }
   if (
-    /\b(address|wrong address|change address|line\s*1|street address|house\s*(?:no|number|#)|ghar\s*(?:no|number|#)|h\.?no\.?|makan|flat|apartment|apt|door|building|street|road|lane|cross|sector|colony|layout|locality|landmark|near|close\s+to|opposite|behind|beside|pincode|pin code|ke paas|paas|samne|peeche|park|vihar|puram|extension|enclave|town)\b/i.test(value) ||
+    /\b(address|wrong address|change address|line\s*1|street address|house\s*(?:number|no\b|#)|ghar\s*(?:number|no\b|#)|h\.?no\.?|makan|flat|apartment|apt|door|building|street|road|lane|cross|sector|colony|layout|locality|landmark|near|close\s+to|opposite|behind|beside|pincode|pin code|ke paas|paas|samne|peeche|park|vihar|puram|extension|enclave|town)\b/i.test(value) ||
     /पता|मकान|घर नंबर|घर|फ्लैट|अपार्टमेंट|गली|सड़क|रोड|लेन|क्रॉस|सेक्टर|कॉलोनी|नगर|विहार|पुरम|विस्तार|मार्ग|इलाका|भवन|इमारत|लैंडमार्क|नज़दीक|नजदीक|के पास|सामने|पीछे|पिनकोड|पिन कोड|முகவரி|வீட்டு எண்|வீடு எண்|கதவு எண்|தெரு|சாலை|சந்து|குறுக்கு|அடுக்குமாடி|கட்டிடம்|நகர்|குடியிருப்பு|பேட்டை|அடையாளம்|அருகில்|எதிரில்|பின்னால்|பக்கத்தில்|அஞ்சல் குறியீடு/u.test(value) ||
     extractPincode(value) !== undefined ||
     (context.addressCollection === true &&
@@ -304,15 +330,20 @@ export function detectIntent(
       value.match(/\b(?:pincode|pin\s*code)\s*[:#-]?\s*(\d{1,10})/i)?.[1] ??
       value.match(/(?:पिनकोड|पिन कोड)\s*[:#-]?\s*(\d{1,10})/i)?.[1] ??
       value.match(/(?:அஞ்சல் குறியீடு|பின்குறியீடு)\s*[:#-]?\s*(\d{1,10})/u)?.[1];
-    if (pincode) address.pincode = pincode;
+    const distinctPincodes = new Set([...value.matchAll(/(?<!\d)\d{6}(?!\d)/gu)].map(match => match[0]));
+    if (distinctPincodes.size > 1) address.pincode = "";
+    else if (pincode) address.pincode = pincode;
     const houseMatch =
-      value.match(/\b(?:house\s*(?:no|number|#)|ghar\s*(?:no|number|#)|makan|flat|apartment|apt|door|building|block|floor|h\.?no\.?)\s*[:#-]?\s*([\p{L}\p{N}/-]+)/iu) ??
+      value.match(/\b(?:house\s*(?:number|no\b|#)|ghar\s*(?:number|no\b|#)|makan|flat|apartment|apt|door|building|block|floor|h\.?no\.?)\s*[:#-]?\s*([\p{L}\p{N}/-]+)/iu) ??
       value.match(/(?:मकान|घर|फ्लैट|अपार्टमेंट|दरवाज़ा|दरवाजा|भवन|इमारत)\s*(?:नंबर|नं\.?)?\s*[:#-]?\s*([\p{L}\p{N}/-]+)/u) ??
       value.match(/(?:வீட்டு எண்|வீடு எண்|கதவு எண்|அடுக்குமாடி)\s*[:#-]?\s*([\p{L}\p{N}/-]+)/u) ??
       value.match(/\b(?:h|house)\s*(?:no|number)?\.?\s*[:#-]\s*([\p{L}\p{N}/-]+)/iu);
     const house = houseMatch?.[1];
     if (house) address.houseNumber = house;
-    const line1 = extractAddressLine(value, houseMatch, pincode);
+    const street = value.match(/(?:^|[,;।])\s*(?:street|road|locality|area|सड़क|गली|इलाका|नगर|தெரு|சாலை|பகுதி)\s*[:=]\s*([^,;।\n]+)/iu)?.[1]?.trim();
+    const line1 = street
+      ? [house, street].filter(Boolean).join(", ")
+      : extractAddressLine(value, houseMatch, pincode);
     if (line1) address.line1 = line1;
     const landmark = extractLandmark(value);
     if (landmark) address.landmark = landmark;
@@ -328,12 +359,15 @@ export function detectIntent(
   if (isClearDecline(value, context)) {
     return { type: "refusal" };
   }
-  const date = extractRequestedDate(value, language, now);
+  let date = extractRequestedDate(value, language, now);
   const slot = extractSlot(value);
   const explicitReschedule =
     /\b(reschedule|another attempt|another delivery attempt|new delivery slot|another slot|try again|deliver again|delivery again|schedule (?:it|delivery))\b/i.test(value) ||
     /डिलीवरी फिर से|दोबारा डिलीवरी|नया समय|दूसरा समय|மீண்டும் அனுப்பு|மறுமுறை விநியோகம்|மீண்டும் விநியோகம்/i.test(value) ||
     /\b(doosra slot|naya time|delivery dobara|phir se deliver)\b/i.test(value);
+  if (!date && explicitReschedule && /\bnext available\b/i.test(value)) {
+    date = nextReattemptDate(now);
+  }
   const dateOrSlotWithAcceptance =
     (date !== undefined || slot !== undefined) &&
     (
@@ -381,6 +415,7 @@ export function detectIntent(
     /\b(thanks?|thank you|cheers)\b|धन्यवाद|शुक्रिया|நன்றி|நன்றிகள்/i.test(value) ||
     /\b(shukriya|dhanyavaad|nandri)\b/i.test(value)
   ) {
+    if (/[?？]|\b(?:but|however|help|please|still|also|need|can you|could you)\b|लेकिन|मदद|ஆனால்|உதவி/iu.test(value)) return { type: "unknown" };
     return { type: "polite_close" };
   }
   return { type: "unknown" };

@@ -3,6 +3,7 @@ import {
   ServiceAddressValidator,
   UnconfiguredPincodeService,
   missingAddressFields,
+  nextReattemptDate,
   validateReattempt
 } from "./validation.js";
 
@@ -16,15 +17,19 @@ describe("reattempt validation", () => {
     });
   });
 
-  it("accepts today through three days ahead when not Sunday", () => {
-    expect(validateReattempt("2026-03-16", "morning", monday).valid).toBe(true);
+  it("accepts the permitted IST calendar window", () => {
+    expect(nextReattemptDate(monday)).toBe("2026-03-19");
     expect(validateReattempt("2026-03-19", "evening", monday).valid).toBe(true);
+    expect(validateReattempt("2026-03-16", "morning", monday).valid).toBe(true);
+    expect(validateReattempt("2026-03-18", "morning", monday).valid).toBe(true);
   });
 
-  it("rejects dates outside the window and Sundays", () => {
-    expect(validateReattempt("2026-03-20", "morning", monday).reason).toBe("date_out_of_range");
-    const friday = new Date("2026-03-20T05:30:00.000Z");
-    expect(validateReattempt("2026-03-22", "morning", friday).reason).toBe("sunday");
+  it("moves Sunday forward and handles month, year and IST boundaries", () => {
+    expect(nextReattemptDate(new Date("2026-03-19T05:30:00Z"))).toBe("2026-03-21");
+    expect(validateReattempt("2026-03-21", "morning", new Date("2026-03-19T05:30:00Z")).valid).toBe(true);
+    expect(nextReattemptDate(new Date("2026-12-30T20:00:00Z"))).toBe("2027-01-02");
+    expect(nextReattemptDate(new Date("2026-03-31T18:29:59Z"))).toBe("2026-04-03");
+    expect(nextReattemptDate(new Date("2026-03-31T18:30:00Z"))).toBe("2026-04-04");
   });
 });
 

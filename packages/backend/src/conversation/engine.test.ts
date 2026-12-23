@@ -146,10 +146,10 @@ describe("conversation engine", () => {
   });
 
   it("asks only for missing reattempt details and emits an executable outcome", () => {
-    const first = processCustomerMessage(createConversation(), "Tomorrow", now);
+    const first = processCustomerMessage(createConversation(), "In 3 days", now);
     expect(first.conversation.state).toBe("awaiting_customer");
     expect(first.conversation.outcome?.type).toBe("reattempt_scheduled");
-    expect(first.conversation.outcome?.scheduledDate).toBe("2026-03-17");
+    expect(first.conversation.outcome?.scheduledDate).toBe("2026-03-19");
     expect(first.assistantMessages[0]?.text).toContain("morning, afternoon");
 
     const completed = processCustomerMessage(first.conversation, "Morning", now);
@@ -247,8 +247,10 @@ describe("conversation engine", () => {
       pincode: "560001"
     });
     expect(third.conversation.outcome?.confirmed).toBe(false);
-    expect(third.pendingAction?.type).toBe("address_corrected");
-    expect(third.assistantMessages).toHaveLength(0);
+    expect(third.pendingAction).toBeUndefined();
+    expect(third.conversation.state).toBe("awaiting_customer");
+    const confirmed = processCustomerMessage(third.conversation, "Yes", now);
+    expect(confirmed.pendingAction?.type).toBe("address_corrected");
   });
 
   it("appends additional address-line details and honors an explicit correction", () => {

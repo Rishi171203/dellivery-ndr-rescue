@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  CreateEvaluationConversationResponseSchema,
   BrandConfigurationListResponseSchema,
   BrandConfigurationSchema,
   BrandConfigurationRequestSchema,
@@ -23,10 +24,12 @@ import type { IdempotentActionService } from "../../application/action-service.j
 import {
   ConversationOwnershipConflictError,
   ConversationService,
-  isShipmentNotFound
+  isShipmentNotFound,
+  isTmsLookupFailure,
+  isTmsUnavailable
 } from "../../application/conversation-service.js";
 import { ConversationNotFoundError } from "../../persistence/repository.js";
-import { OpsService } from "../../application/ops-service.js";
+import { OpsService, ShipmentNotOpenError } from "../../application/ops-service.js";
 import {
   BrandConfigurationService,
   normalizeBrand
@@ -258,6 +261,29 @@ export async function registerOperationsRoutes(
       } catch {
         request.log.error({ event: "brand_configuration_save_failed" });
         return reply.code(500).send({ error: "Unable to save brand configuration" });
+      }
+    }
+  );
+
+  app.post<{ Params: { awb: string } }>(
+    "/api/ops/shipments/:awb/conversation",
+    { preHandler: requireOperator },
+    async (request, reply) => {
+      const awb = request.params.awb;
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(awb)) {
+        return reply.code(400).send({ error: "Invalid AWB" });
+      }
+      try {
+        const result = await options.operations.startConversation(awb);
+        const parsed = CreateEvaluationConversationResponseSchema.safeParse(result);
+        if (!parsed.success) return reply.code(500).send({ error: "Unable to start conversation" });
+        return parsed.data;
+      } catch (error) {
+        if (isShipmentNotFound(error)) return reply.code(404).send({ error: "Shipment not found" });
+        if (error instanceof ShipmentNotOpenError) return reply.code(409).send({ error: "Only open NDR shipments can start a conversation" });
+        if (isTmsUnavailable(error)) return reply.code(503).send({ error: "TMS context is unavailable" });
+        if (isTmsLookupFailure(error)) return reply.code(502).send({ error: "Unable to retrieve shipment context" });
+        return reply.code(500).send({ error: "Unable to start conversation" });
       }
     }
   );

@@ -67,11 +67,25 @@ describe("real read-only operations shipments", () => {
       if (fail) throw new Error("upstream unavailable");
       return { items: [shipment("B")] };
     });
-    const app = await appFor({ listOpsShipments: load });
-    expect((await app.inject("/api/ops/shipments")).statusCode).toBe(500);
-    fail = false;
-    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({ total: 2 });
-    expect(load).toHaveBeenCalledTimes(4);
+    const clock = vi.spyOn(Date, "now");
+    let time = 1_000_000;
+    clock.mockImplementation(() => time);
+    try {
+      const app = await appFor({ listOpsShipments: load });
+      expect((await app.inject("/api/ops/shipments")).statusCode).toBe(500);
+      fail = false;
+      const blocked = await Promise.all([
+        app.inject("/api/ops/shipments"), app.inject("/api/ops/metrics")
+      ]);
+      expect(blocked.map(response => response.statusCode)).toEqual([503, 503]);
+      expect(load).toHaveBeenCalledTimes(2);
+      time += 29_999;
+      expect((await app.inject("/api/ops/shipments")).statusCode).toBe(503);
+      expect(load).toHaveBeenCalledTimes(2);
+      time += 1;
+      expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({ total: 2 });
+      expect(load).toHaveBeenCalledTimes(4);
+    } finally { clock.mockRestore(); }
   });
 
   it("rejects repeated cursors without returning partial results", async () => {
@@ -126,4 +140,65 @@ describe("feed integrity and bounded loading", () => {
       expect((await app.inject("/api/ops/shipments")).statusCode).toBe(500);
     }
   });
+});
+
+it("serves the last complete 40-page snapshot during a single refresh and retains it on failure", async () => {
+  const clock = vi.spyOn(Date, "now");
+  let time = 1_000_000;
+  clock.mockImplementation(() => time);
+  let refresh = false;
+  let rejectRefresh!: (error: Error) => void;
+  const load = vi.fn(async (cursor?: string) => {
+    if (refresh) return new Promise<never>((_, reject) => { rejectRefresh = reject; });
+    const page = Number(cursor ?? 1);
+    return { items: [shipment(String(page))], ...(page < 40 ? { nextCursor: String(page + 1) } : {}) };
+  });
+  try {
+    const app = await appFor({ listOpsShipments: load });
+    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({ total: 40 });
+    expect(load).toHaveBeenCalledTimes(40);
+    time += 300_001;
+    refresh = true;
+    const results = await Promise.all([
+      app.inject("/api/ops/shipments"), app.inject("/api/ops/metrics")
+    ]);
+    expect(results.map(result => result.statusCode)).toEqual([200, 200]);
+    expect(load).toHaveBeenCalledTimes(41);
+    rejectRefresh(new Error("unavailable"));
+    await new Promise(resolve => setImmediate(resolve));
+    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({ total: 40 });
+    expect(load).toHaveBeenCalledTimes(41);
+  } finally { clock.mockRestore(); }
+});
+
+it("publishes a refreshed snapshot only after all pages complete", async () => {
+  const clock = vi.spyOn(Date, "now");
+  let time = 1_000_000;
+  clock.mockImplementation(() => time);
+  let refreshing = false;
+  let finish!: () => void;
+  const load = vi.fn(async (cursor?: string) => {
+    if (!refreshing) return { items: [shipment("OLD")] };
+    if (!cursor) return { items: [shipment("NEW-1")], nextCursor: "2" };
+    await new Promise<void>(resolve => { finish = resolve; });
+    return { items: [shipment("NEW-2")] };
+  });
+  try {
+    const app = await appFor({ listOpsShipments: load });
+    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({
+      total: 1, shipments: [{ awb: "OLD" }]
+    });
+    time += 300_001;
+    refreshing = true;
+    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({
+      total: 1, shipments: [{ awb: "OLD" }]
+    });
+    expect((await app.inject("/api/ops/metrics")).json()).toMatchObject({ metrics: { totalShipments: 1 } });
+    finish();
+    await new Promise(resolve => setImmediate(resolve));
+    expect((await app.inject("/api/ops/shipments")).json()).toMatchObject({
+      total: 2, shipments: [{ awb: "NEW-1" }, { awb: "NEW-2" }]
+    });
+    expect(load).toHaveBeenCalledTimes(3);
+  } finally { clock.mockRestore(); }
 });

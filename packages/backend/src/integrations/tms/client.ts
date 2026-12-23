@@ -32,6 +32,10 @@ export interface TmsClient {
   getNdrContext(awb: string, apiKey: string): Promise<NdrContext>;
 }
 
+export interface OpsNdrContextClient {
+  getOpsNdrContext(awb: string): Promise<NdrContext>;
+}
+
 export class TmsCredentialMismatchError extends Error {
   constructor() {
     super("Evaluator credential does not match the configured TMS tenant");

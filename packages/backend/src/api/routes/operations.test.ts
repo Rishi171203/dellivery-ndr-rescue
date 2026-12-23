@@ -34,6 +34,7 @@ async function createApp(options: {
     tmsActionExecutor: simulator,
     addressValidator: simulator,
     simulator,
+    opsNdrContextClient: { getOpsNdrContext: awb => simulator.getNdrContext(awb, "") },
     optOutRecorder: simulator,
     tmsMode: "simulator",
     opsApiToken: options.opsApiToken ?? operatorToken,
@@ -78,7 +79,7 @@ describe("operations and customer demo routes", () => {
     expect(start.statusCode).toBe(200);
     const conversationId = start.json<{ conversation_id: string }>().conversation_id;
     const message = {
-      text: "Tomorrow morning",
+      text: "Please reschedule in 3 days morning",
       message_id: "customer-message-1"
     };
 
@@ -406,4 +407,94 @@ describe("operations and customer demo routes", () => {
       ])
     );
   });
+});
+
+describe("Ops conversation start", () => {
+  it("starts and reuses the shipment conversation", async () => {
+    const app = await createApp();
+    const start = () => app.inject({
+      method: "POST", url: "/api/ops/shipments/SIM-001/conversation",
+      headers: { authorization: `Bearer ${operatorToken}` }, payload: {}
+    });
+    const first = await start();
+    expect(first.statusCode).toBe(200);
+    const id = first.json<{ conversation_id: string }>().conversation_id;
+    const second = await start();
+    expect(second.json()).toMatchObject({ conversation_id: id, messages: [] });
+    const list = await app.inject({
+      url: "/api/ops/conversations", headers: { authorization: `Bearer ${operatorToken}` }
+    });
+    expect(list.json<{ conversations: unknown[] }>().conversations).toHaveLength(1);
+  });
+
+  it("rejects missing shipments and invalid AWBs", async () => {
+    const app = await createApp();
+    const headers = { authorization: `Bearer ${operatorToken}` };
+    expect((await app.inject({ method: "POST", url: "/api/ops/shipments/MISSING/conversation", headers })).statusCode).toBe(404);
+    expect((await app.inject({ method: "POST", url: "/api/ops/shipments/bad%20awb/conversation", headers })).statusCode).toBe(400);
+  });
+
+  it("rejects non-open shipments", async () => {
+    const app = await buildApp({
+      opsApiToken: operatorToken,
+      opsShipmentFeed: { listOpsShipments: async () => ({ items: [{
+        awb: "CLOSED", brand: "Demo", reason: "UNKNOWN", attemptedAt: "2026-03-16T00:00:00.000Z",
+        attemptNumber: 1, paymentMode: "COD", codAmount: 0, status: "rto", shipmentStatus: "rto", language: "en"
+      }] }) }
+    });
+    apps.push(app);
+    const result = await app.inject({
+      method: "POST", url: "/api/ops/shipments/CLOSED/conversation",
+      headers: { authorization: `Bearer ${operatorToken}` }
+    });
+    expect(result.statusCode).toBe(409);
+  });
+});
+
+it("creates one persisted conversation and timeline under simultaneous starts", async () => {
+  const repository = new MemoryConversationRepository();
+  const app = await createApp({ repository });
+  const start = () => app.inject({
+    method: "POST", url: "/api/ops/shipments/SIM-001/conversation",
+    headers: { authorization: `Bearer ${operatorToken}` }, payload: {}
+  });
+  const responses = await Promise.all(Array.from({ length: 12 }, start));
+  expect(responses.every(response => response.statusCode === 200)).toBe(true);
+  const ids = responses.map(response => response.json<{ conversation_id: string }>().conversation_id);
+  expect(new Set(ids).size).toBe(1);
+  const conversations = await repository.list();
+  expect(conversations).toHaveLength(1);
+  expect(conversations[0]?.messages.length).toBeGreaterThan(0);
+  expect(await repository.getTimeline("SIM-001")).toHaveLength(1);
+  const repeated = await start();
+  expect(repeated.json()).toMatchObject({ conversation_id: ids[0], messages: [] });
+});
+
+it("keeps separate conversations for different NDR events on one AWB", async () => {
+  const repository = new MemoryConversationRepository();
+  const simulator = new NdrTmsSimulator([fixture]);
+  let eventId = "first";
+  const app = await buildApp({
+    repository, simulator, tmsClient: simulator,
+    opsNdrContextClient: {
+      getOpsNdrContext: async awb => {
+        const context = await simulator.getNdrContext(awb, "");
+        return { ...context, ndrEvent: { ...context.ndrEvent, id: eventId } };
+      }
+    },
+    tmsMode: "simulator", opsApiToken: operatorToken
+  });
+  apps.push(app);
+  const start = () => app.inject({
+    method: "POST", url: "/api/ops/shipments/SIM-001/conversation",
+    headers: { authorization: `Bearer ${operatorToken}` }, payload: {}
+  });
+  const first = await start();
+  eventId = "second";
+  const second = await start();
+  expect(first.statusCode).toBe(200);
+  expect(second.statusCode).toBe(200);
+  expect(first.json().conversation_id).not.toBe(second.json().conversation_id);
+  expect(await repository.list()).toHaveLength(2);
+  expect(await repository.getTimeline("SIM-001")).toHaveLength(2);
 });

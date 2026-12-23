@@ -140,3 +140,15 @@ GitHub Actions runs dependency installation, unit tests, PostgreSQL integration 
 In real mode, the operations shipment list and metrics read the open NDR feed through the configured read-only TMS adapter. The dashboard identifies this mode as TMS READ-ONLY. Shipment filters and pagination apply after the feed is collected and deduplicated by AWB, keeping the latest attempt. Conversation and action details come from application storage.
 
 The backend coalesces concurrent feed loads and caches successful results for 15 seconds. A failed or incomplete feed load returns an error and is retried on a later request. Collection is bounded to 1,000 pages and remains subject to the adapter rate limit. Large feeds may take time to load. Real mode does not enable outreach or TMS writes. Live connectivity requires verification with an authorized deployment.
+
+## 20-minute competition walkthrough
+
+1. Minutes 0-3: Start the backend and frontend using the local demo instructions above. Explain the NDR desk workflow.
+2. Minutes 3-6: Open Shipments, filter by reason and status, and inspect a shipment timeline.
+3. Minutes 6-10: Start a rescue conversation. Demonstrate a customer reply and the resulting structured outcome.
+4. Minutes 10-13: Take over the conversation, reply as an operator, then demonstrate resume or close.
+5. Minutes 13-16: Show brand policies, automation and operational metrics. Explain STOP and the single-reminder limit.
+6. Minutes 16-18: Run the offline evaluation and explain the difference between an exact proposal match and a confirmed rescue.
+7. Minutes 18-20: Explain real read-only TMS support, simulator execution and the missing official write contracts.
+
+For verification run npm test, npm run typecheck and npm run build. Run npm run test:postgres only with the dedicated isolated test database described above.

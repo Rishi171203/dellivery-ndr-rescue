@@ -31,12 +31,12 @@ export class MemoryConversationRepository
   async create(
     conversation: Conversation,
     timelineEvents: ShipmentTimelineEvent[] = []
-  ): Promise<void> {
-    if (this.conversations.has(conversation.id)) {
-      throw new Error("Conversation already exists");
-    }
+  ): Promise<{ conversation: Conversation; created: boolean }> {
+    const existing = this.conversations.get(conversation.id);
+    if (existing) return { conversation: structuredClone(existing), created: false };
     this.conversations.set(conversation.id, structuredClone(conversation));
     this.appendTimelineEvents(timelineEvents);
+    return { conversation: structuredClone(conversation), created: true };
   }
 
   async get(id: string): Promise<Conversation | undefined> {

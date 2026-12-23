@@ -256,6 +256,23 @@ postgresDescribe("PostgreSQL persistence and recovery integration", () => {
     expect(indexes).toContain("outreach_jobs_due_idx");
   });
 
+  it("creates one conversation, message set and timeline under concurrent inserts", async () => {
+    const repo = getRepository();
+    const candidate = conversationFixture(`PGTEST-RACE-${runId}`);
+    const results = await Promise.all(Array.from({ length: 8 }, () =>
+      repo.create(
+        { ...candidate, messages: candidate.messages.map(message => ({ ...message, id: randomUUID() })) },
+        [timelineEvent(candidate.awb, "concurrent_create")]
+      )
+    ));
+    expect(results.filter(result => result.created)).toHaveLength(1);
+    expect(new Set(results.map(result => result.conversation.id)).size).toBe(1);
+    const persisted = await repo.get(candidate.id);
+    expect(persisted?.messages).toHaveLength(1);
+    for (const result of results) expect(result.conversation.messages).toEqual(persisted?.messages);
+    expect(await repo.getTimeline(candidate.awb)).toHaveLength(1);
+  });
+
   it("persists application recovery and policy state across a backend process restart", async () => {
     const repo = getRepository();
     const dbUrl = databaseUrl as string;
@@ -286,7 +303,7 @@ postgresDescribe("PostgreSQL persistence and recovery integration", () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: "Please try again tomorrow morning" })
+          body: JSON.stringify({ text: "Please try again at the next available morning slot" })
         }
       );
       expect(messageResponse.status).toBe(200);

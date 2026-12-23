@@ -1,3 +1,4 @@
+
 import { createHash, randomUUID } from "node:crypto";
 import type {
   BrandConfiguration,
@@ -17,7 +18,11 @@ import {
   processCustomerMessage
 } from "../conversation/engine.js";
 import type { EngineResult } from "../conversation/engine.js";
-import type { TmsClient } from "../integrations/tms/client.js";
+import type {
+  NdrContext,
+  OpsNdrContextClient,
+  TmsClient
+} from "../integrations/tms/client.js";
 import {
   TmsCredentialMismatchError,
   TmsIntegrationNotConfiguredError
@@ -69,6 +74,7 @@ export class ConversationService {
       actions?: IdempotentActionService;
       addressValidator?: AddressValidator;
       brandConfigurations?: BrandConfigurationService;
+      opsNdrContextClient?: OpsNdrContextClient;
       optOutRecorder?: {
         recordOptOut(customerKey: string): Promise<void>;
         isOptedOut?(customerKey: string): boolean;
@@ -79,8 +85,13 @@ export class ConversationService {
       options.brandConfigurations ?? new BrandConfigurationService(repository);
   }
 
-  async create(awb: string, tmsApiKey: string): Promise<CreateEvaluationConversationResponse> {
-    let context: Awaited<ReturnType<TmsClient["getNdrContext"]>>;
+  // Existing evaluator entry point. Its credential contract is unchanged.
+  async create(
+    awb: string,
+    tmsApiKey: string
+  ): Promise<CreateEvaluationConversationResponse> {
+    let context: NdrContext;
+
     try {
       context = await this.tmsClient.getNdrContext(awb, tmsApiKey);
     } catch (error) {
@@ -91,6 +102,42 @@ export class ConversationService {
       }
       throw new TmsLookupFailedError();
     }
+
+    return this.createFromContext(awb, context);
+  }
+
+  // Operator entry point. The configured server-side client supplies TMS context.
+  async createFromOps(
+    awb: string
+  ): Promise<CreateEvaluationConversationResponse> {
+    const client = this.options.opsNdrContextClient;
+
+    if (!client) {
+      throw new TmsIntegrationNotConfiguredError();
+    }
+
+    let context: NdrContext;
+
+    try {
+      context = await client.getOpsNdrContext(awb);
+    } catch (error) {
+      if (error instanceof TmsIntegrationNotConfiguredError) throw error;
+
+      if (error instanceof TmsRequestError && error.statusCode === 404) {
+        throw new ShipmentNotFoundError();
+      }
+
+      throw new TmsLookupFailedError();
+    }
+
+    return this.createFromContext(awb, context);
+  }
+
+  // Shared creation logic ensures both entry points follow identical safety rules.
+  private async createFromContext(
+    awb: string,
+    context: NdrContext
+  ): Promise<CreateEvaluationConversationResponse> {
     if (
       context.shipment.awb !== awb ||
       context.ndrEvent.awb !== awb ||
@@ -98,6 +145,7 @@ export class ConversationService {
     ) {
       throw new TmsLookupFailedError();
     }
+
     const brandConfiguration = await this.brandConfigurations.getOrCreate(
       context.shipment.brand
     );
@@ -108,14 +156,19 @@ export class ConversationService {
     );
     const existing = await this.repository.get(id);
     if (existing) return { conversation_id: id, messages: [] };
+
     const optedOut =
       (await this.repository.isOptedOut(context.customerKey)) ||
       (this.options.optOutRecorder?.isOptedOut?.(context.customerKey) ?? false);
-    const requestedLanguage = context.shipment.customer.preferredLanguage ?? "unknown";
+
+    const requestedLanguage =
+      context.shipment.customer.preferredLanguage ?? "unknown";
+
     const languageSupported =
       requestedLanguage === "unknown"
         ? brandConfiguration.supportedLanguages.includes("en")
         : brandConfiguration.supportedLanguages.includes(requestedLanguage);
+
     const startContext =
       requestedLanguage === "unknown" && languageSupported
         ? {
@@ -129,16 +182,27 @@ export class ConversationService {
             }
           }
         : context;
-    let conversation = createInitialConversation(startContext, id, this.now(), optedOut);
+
+    let conversation = createInitialConversation(
+      startContext,
+      id,
+      this.now(),
+      optedOut
+    );
+
     let handoffReason: string | undefined;
+
     if (
       !optedOut &&
       (!languageSupported ||
-        brandConfiguration.escalationRules.ndrReasons.includes(context.ndrEvent.reason))
+        brandConfiguration.escalationRules.ndrReasons.includes(
+          context.ndrEvent.reason
+        ))
     ) {
       handoffReason = languageSupported
         ? "brand_policy_escalation"
         : "unsupported_brand_language";
+
       const handoffContext = languageSupported
         ? conversation
         : {
@@ -147,6 +211,7 @@ export class ConversationService {
               (message) => message.role !== "assistant"
             )
           };
+
       conversation = this.handoff(
         handoffContext,
         handoffReason,
@@ -162,7 +227,8 @@ export class ConversationService {
         conversation.messages.map((item) => item.id)
       );
     }
-    await this.repository.create(conversation, [
+
+    const persisted = await this.repository.create(conversation, [
       timelineEvent(
         conversation.awb,
         optedOut
@@ -173,9 +239,10 @@ export class ConversationService {
         this.now()
       )
     ]);
+
     return {
-      conversation_id: id,
-      messages: conversation.messages.map(toResponseMessage)
+      conversation_id: persisted.conversation.id,
+      messages: persisted.created ? persisted.conversation.messages.map(toResponseMessage) : []
     };
   }
 
@@ -207,13 +274,16 @@ export class ConversationService {
       }
     }
 
-    const brandConfiguration = await this.brandConfigurations.getOrCreate(current.brand);
+    const brandConfiguration = await this.brandConfigurations.getOrCreate(
+      current.brand
+    );
     const inboundIntent = detectIntent(text, current.language, this.now(), {
       additionalOptOutPhrases: brandConfiguration.optOutPolicy.additionalPhrases
     });
     const automatedMessageCount = current.messages.filter(
       (item) => item.role === "assistant"
     ).length;
+
     if (
       inboundIntent.type !== "stop" &&
       (current.state === "active" || current.state === "awaiting_customer") &&
@@ -227,20 +297,24 @@ export class ConversationService {
         text,
         createdAt: this.now().toISOString()
       };
+
       const withCustomerMessage = {
         ...current,
         messages: [...current.messages, customerMessage],
         updatedAt: this.now().toISOString()
       };
+
       const handedOff = this.handoff(
         withCustomerMessage,
         "brand_outreach_limit",
         undefined,
         this.now()
       );
+
       await this.repository.save(handedOff, current.version, [
         timelineEvent(current.awb, "brand_outreach_limit_human_review", this.now())
       ]);
+
       return { messages: [] };
     }
 
@@ -253,10 +327,16 @@ export class ConversationService {
         additionalOptOutPhrases: brandConfiguration.optOutPolicy.additionalPhrases
       }
     );
+
     result = decorateEngineResult(result, brandConfiguration);
+
     if (result.pendingAction) {
-      result = await this.executePendingAction(result.conversation, result.pendingAction);
+      result = await this.executePendingAction(
+        result.conversation,
+        result.pendingAction
+      );
     }
+
     if (result.conversation.state === "opted_out") {
       await this.repository.recordOptOut(
         current.customerKey,
@@ -265,6 +345,7 @@ export class ConversationService {
       );
       await this.options.optOutRecorder?.recordOptOut(current.customerKey);
     }
+
     const events = [
       timelineEvent(
         current.awb,
@@ -278,7 +359,9 @@ export class ConversationService {
         ? [timelineEvent(current.awb, "human_takeover_required", this.now())]
         : [])
     ];
+
     await this.repository.save(result.conversation, current.version, events);
+
     return {
       messages: result.assistantMessages.map(toResponseMessage)
     };
@@ -292,7 +375,9 @@ export class ConversationService {
     const current = operatorId
       ? await this.requireOperatorOwner(conversationId, operatorId)
       : await this.repository.get(conversationId);
+
     if (!current) throw new ConversationNotFoundError();
+
     if (
       current.state === "opted_out" ||
       current.state === "human_takeover" ||
@@ -302,13 +387,18 @@ export class ConversationService {
     ) {
       return { messages: [] };
     }
+
     if (
       sourceMessageId &&
       current.messages.some((message) => message.sourceMessageId === sourceMessageId)
     ) {
       return { messages: [] };
     }
-    const brandConfiguration = await this.brandConfigurations.getOrCreate(current.brand);
+
+    const brandConfiguration = await this.brandConfigurations.getOrCreate(
+      current.brand
+    );
+
     if (
       !brandConfiguration.reminderPolicy.enabled ||
       current.language === "unknown" ||
@@ -319,16 +409,21 @@ export class ConversationService {
     ) {
       return { messages: [] };
     }
+
     let result = createNoReplyReminder(
       current,
       this.now(),
       brandConfiguration.reminderPolicy.maxReminders
     );
+
     if (result.conversation === current) return { messages: [] };
+
     if (sourceMessageId) {
       const generated = result.assistantMessages.at(-1);
       if (!generated) return { messages: [] };
+
       const marked = { ...generated, sourceMessageId };
+
       result = {
         ...result,
         assistantMessages: [marked],
@@ -340,8 +435,11 @@ export class ConversationService {
         }
       };
     }
+
     result = decorateEngineResult(result, brandConfiguration);
+
     const handoff = result.conversation.state === "human_takeover";
+
     await this.repository.save(result.conversation, current.version, [
       timelineEvent(
         current.awb,
@@ -349,6 +447,7 @@ export class ConversationService {
         this.now()
       )
     ]);
+
     return { messages: result.assistantMessages.map(toResponseMessage) };
   }
 
@@ -366,6 +465,7 @@ export class ConversationService {
   ): Promise<HumanTakeover> {
     const normalizedOperatorId = operatorId.trim();
     if (!normalizedOperatorId) throw new Error("Operator id is required");
+
     const current = await this.repository.get(conversationId);
     if (!current) throw new ConversationNotFoundError();
 
@@ -378,21 +478,25 @@ export class ConversationService {
     }
 
     const now = this.now().toISOString();
+
     const takeover: HumanTakeover = {
       conversationId,
       operatorId: normalizedOperatorId,
       takenAt: now,
       active: true
     };
+
     const updated = {
       ...(current.state === "human_takeover"
         ? { ...current, updatedAt: now }
         : transitionConversation(current, "human_takeover", new Date(now))),
       ownerOperatorId: normalizedOperatorId
     };
+
     await this.repository.takeOver(updated, takeover, current.version, [
       timelineEvent(current.awb, "operator_takeover", this.now())
     ]);
+
     return takeover;
   }
 
@@ -401,18 +505,23 @@ export class ConversationService {
     operatorId: string
   ): Promise<Conversation> {
     const current = await this.requireOperatorOwner(conversationId, operatorId);
+
     if (current.state !== "human_takeover") {
       throw new Error("Conversation is not under human takeover");
     }
+
     const now = this.now().toISOString();
     const withoutOwner = { ...current };
     delete withoutOwner.ownerOperatorId;
+
     const resumed = transitionConversation(
       { ...withoutOwner, updatedAt: now },
       "active",
       new Date(now)
     );
+
     const takeover = await this.repository.getTakeover(conversationId);
+
     if (takeover) {
       await this.repository.takeOver(
         resumed,
@@ -425,6 +534,7 @@ export class ConversationService {
         timelineEvent(current.awb, "operator_resumed_automation", new Date(now))
       ]);
     }
+
     return (await this.repository.get(conversationId)) ?? resumed;
   }
 
@@ -433,10 +543,13 @@ export class ConversationService {
     operatorId: string
   ): Promise<Conversation> {
     const current = await this.requireOperatorOwner(conversationId, operatorId);
+
     if (current.state === "closed") return current;
+
     const now = this.now();
     const closed = transitionConversation(current, "closed", now);
     const takeover = await this.repository.getTakeover(conversationId);
+
     if (takeover) {
       await this.repository.takeOver(
         closed,
@@ -449,6 +562,7 @@ export class ConversationService {
         timelineEvent(current.awb, "operator_closed_conversation", now)
       ]);
     }
+
     return (await this.repository.get(conversationId)) ?? closed;
   }
 
@@ -458,24 +572,30 @@ export class ConversationService {
     text: string
   ): Promise<Conversation> {
     const current = await this.requireOperatorOwner(conversationId, operatorId);
+
     if (current.state !== "human_takeover") {
       throw new Error("Operator messages require an active takeover");
     }
+
     const now = this.now();
+
     const operatorMessage: ConversationMessage = {
       id: randomUUID(),
       role: "operator",
       text,
       createdAt: now.toISOString()
     };
+
     const updated = {
       ...current,
       messages: [...current.messages, operatorMessage],
       updatedAt: now.toISOString()
     };
+
     await this.repository.save(updated, current.version, [
       timelineEvent(current.awb, "operator_message_sent", now)
     ]);
+
     return (await this.repository.get(conversationId)) ?? updated;
   }
 
@@ -485,17 +605,23 @@ export class ConversationService {
     decision: "approve" | "reject"
   ): Promise<Conversation> {
     const current = await this.requireOperatorOwner(conversationId, operatorId);
+
     if (!current.outcome || current.outcome.confirmed) {
       throw new Error("There is no pending outcome to review");
     }
+
     if (decision === "approve") {
       const result = await this.executePendingAction(current, current.outcome);
+
       await this.repository.save(result.conversation, current.version, [
         timelineEvent(current.awb, "operator_approved_outcome", this.now())
       ]);
+
       return (await this.repository.get(conversationId)) ?? result.conversation;
     }
+
     const now = this.now();
+
     const updated: Conversation = {
       ...current,
       state: "resolved",
@@ -506,9 +632,11 @@ export class ConversationService {
       },
       updatedAt: now.toISOString()
     };
+
     await this.repository.save(updated, current.version, [
       timelineEvent(current.awb, "operator_rejected_outcome", now)
     ]);
+
     return (await this.repository.get(conversationId)) ?? updated;
   }
 
@@ -519,7 +647,9 @@ export class ConversationService {
     const brandConfiguration = await this.brandConfigurations.getOrCreate(
       conversation.brand
     );
+
     const action = recoveryActionForOutcome(outcome);
+
     if (
       action &&
       !isBrandRecoveryActionAllowed(brandConfiguration, action)
@@ -530,8 +660,14 @@ export class ConversationService {
         handoffText(conversation.language),
         this.now()
       );
+
       return decorateEngineResult(
-        { conversation: result, assistantMessages: result.messages.filter((message) => message.role === "assistant").slice(-1) },
+        {
+          conversation: result,
+          assistantMessages: result.messages
+            .filter((message) => message.role === "assistant")
+            .slice(-1)
+        },
         brandConfiguration
       );
     }
@@ -539,14 +675,20 @@ export class ConversationService {
     if (outcome.type === "address_corrected") {
       if (!this.options.addressValidator) {
         return decorateEngineResult(
-          addressValidationReply(conversation, "verification_unavailable", this.now()),
+          addressValidationReply(
+            conversation,
+            "verification_unavailable",
+            this.now()
+          ),
           brandConfiguration
         );
       }
+
       try {
         const validation = await this.options.addressValidator.validate(
           outcome.address ?? {}
         );
+
         if (!validation.valid) {
           return decorateEngineResult(
             addressValidationReply(
@@ -559,7 +701,11 @@ export class ConversationService {
         }
       } catch {
         return decorateEngineResult(
-          addressValidationReply(conversation, "verification_unavailable", this.now()),
+          addressValidationReply(
+            conversation,
+            "verification_unavailable",
+            this.now()
+          ),
           brandConfiguration
         );
       }
@@ -571,7 +717,9 @@ export class ConversationService {
         brandConfiguration
       );
     }
+
     let actionResult;
+
     try {
       actionResult = await this.options.actions.execute({
         awb: conversation.awb,
@@ -581,6 +729,7 @@ export class ConversationService {
     } catch {
       actionResult = { status: "unknown" as const };
     }
+
     if (actionResult.status === "unknown") {
       try {
         actionResult = await this.options.actions.reconcile(
@@ -594,6 +743,7 @@ export class ConversationService {
         actionResult = { status: "unknown" as const };
       }
     }
+
     return decorateEngineResult(
       finalizeAction(
         conversation,
@@ -615,6 +765,7 @@ export class ConversationService {
       conversation.state === "human_takeover"
         ? { ...conversation, updatedAt: now.toISOString() }
         : transitionConversation(conversation, "human_takeover", now);
+
     const messages = response
       ? [
           ...conversation.messages.filter((message) => message.role !== "assistant"),
@@ -626,6 +777,7 @@ export class ConversationService {
           }
         ]
       : conversation.messages;
+
     return {
       ...transitioned,
       outcome: {
@@ -643,11 +795,14 @@ export class ConversationService {
   ): Promise<Conversation> {
     const normalizedOperatorId = operatorId.trim();
     if (!normalizedOperatorId) throw new Error("Operator id is required");
+
     const current = await this.repository.get(conversationId);
     if (!current) throw new ConversationNotFoundError();
+
     if (current.ownerOperatorId !== normalizedOperatorId) {
       throw new ConversationOwnershipConflictError();
     }
+
     return current;
   }
 }
@@ -662,6 +817,7 @@ function decorateConversation(
   messageIds: readonly string[]
 ): Conversation {
   const ids = new Set(messageIds);
+
   return {
     ...conversation,
     messages: conversation.messages.map((message) =>
@@ -680,7 +836,9 @@ function decorateEngineResult(
     ...message,
     text: addBrandIdentity(message.text, configuration)
   }));
+
   const byId = new Map(messages.map((message) => [message.id, message]));
+
   return {
     ...result,
     assistantMessages: messages,
@@ -701,6 +859,7 @@ function addBrandIdentity(
     configuration.communicationTone === "warm"
       ? `— ${configuration.displayName}`
       : configuration.displayName;
+
   return text.endsWith(signature) ? text : `${text}\n${signature}`;
 }
 
@@ -724,7 +883,7 @@ function recoveryActionForOutcome(
 function handoffText(language: Conversation["language"]): string {
   switch (language) {
     case "hi":
-      return "हमारी ऑपरेशन्स टीम इस अनुरोध की समीक्षा करेगी। अभी कोई बदलाव नहीं किया गया है।";
+      return "हमारी ऑपरेशन्स टीम इस अनुरोध की समीक्षा करेगी। अभी कोई बदलाव नहीं किया गया है.";
     case "hinglish":
       return "Operations team is request ko review karegi. Abhi koi change nahi kiya gaya hai.";
     case "ta":
@@ -739,15 +898,21 @@ function messagesForDuplicate(
   sourceIndex: number
 ): Array<{ text: string }> {
   const replies: ConversationMessage[] = [];
+
   for (let index = sourceIndex + 1; index < messages.length; index += 1) {
     const message = messages[index];
     if (!message || message.role === "customer") break;
     if (message.role === "assistant") replies.push(message);
   }
+
   return replies.map(toResponseMessage);
 }
 
-function timelineEvent(awb: string, type: string, now: Date): ShipmentTimelineEvent {
+function timelineEvent(
+  awb: string,
+  type: string,
+  now: Date
+): ShipmentTimelineEvent {
   return {
     id: randomUUID(),
     awb,
@@ -763,13 +928,18 @@ function stableNdrConversationId(
   tenantScopeId?: string
 ): string {
   const digest = createHash("sha256")
-    .update(tenantScopeId
-      ? `dellivery-ndr:${tenantScopeId}:${awb}:${ndrEventId}`
-      : `dellivery-ndr:${awb}:${ndrEventId}`)
+    .update(
+      tenantScopeId
+        ? `dellivery-ndr:${tenantScopeId}:${awb}:${ndrEventId}`
+        : `dellivery-ndr:${awb}:${ndrEventId}`
+    )
     .digest();
+
   digest[6] = ((digest[6] ?? 0) & 0x0f) | 0x50;
   digest[8] = ((digest[8] ?? 0) & 0x3f) | 0x80;
+
   const hex = digest.subarray(0, 16).toString("hex");
+
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 

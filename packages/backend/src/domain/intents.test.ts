@@ -298,3 +298,56 @@ describe("multilingual intent detection", () => {
     }).type).toBe("unknown");
   });
 });
+
+describe("explicit action boundaries", () => {
+  it.each(["Don't return it", "Do not cancel my order", "Not prepaid", "Don't reschedule"])(
+    "does not propose a negated action: %s", text => {
+      expect(detectIntent(text, "en").type).toBe("unknown");
+    }
+  );
+  it("does not treat a payment explanation request as a conversion", () => {
+    expect(detectIntent("What is prepaid?", "en").type).toBe("unknown");
+  });
+  it("uses the third IST day for next available, avoiding Sunday", () => {
+    expect(detectIntent("Reschedule to the next available morning", "en", new Date("2026-12-23T20:00:00Z")))
+      .toMatchObject({ type: "reattempt_request", date: "2026-12-26", slot: "morning" });
+  });
+});
+
+describe("labeled multilingual addresses", () => {
+  it.each([
+    ["en", "Address is House number 12, street: Sample Road, landmark: Test Park, pincode: 560001"],
+    ["hi", "मेरा पता है मकान 12, सड़क: नमूना मार्ग, लैंडमार्क: नमूना पार्क, पिनकोड: ५६०००१"],
+    ["hinglish", "Mera address hai ghar no 12, street: Sample Road, landmark: Test Park, pincode: 560001"],
+    ["ta", "முகவரி: வீட்டு எண் 12, தெரு: மாதிரி சாலை, அடையாளம்: மாதிரி பூங்கா, அஞ்சல் குறியீடு: ௫௬௦௦௦௧"]
+  ] as const)("extracts only supplied fields in %s", (language, text) => {
+    const intent = detectIntent(text, language);
+    expect(intent.type).toBe("address_update");
+    if (intent.type === "address_update") {
+      expect(intent.address.pincode).toBe("560001");
+      expect(intent.address.landmark).toBeTruthy();
+      expect(intent.address.line1).toBeTruthy();
+    }
+  });
+});
+
+describe("ambiguous address input", () => {
+  it("does not select a pincode when two are supplied", () => {
+    expect(detectIntent("Pincode 560001 or 560002", "en")).toMatchObject({
+      type: "address_update", address: { pincode: "" }
+    });
+  });
+  it("does not confirm an old address when the reply contains a change", () => {
+    expect(detectIntent("Yes change address to 12", "en", now, { addressConfirmation: true }).type)
+      .toBe("address_update");
+  });
+});
+
+describe("conversation boundary safeguards", () => {
+  it.each(["Thanks, but I still need help", "Thanks, can you help?"])("does not close on an unresolved request", text => {
+    expect(detectIntent(text, "en").type).not.toBe("polite_close");
+  });
+  it("removes a trailing courtesy phrase from an address", () => {
+    expect(detectIntent("Address is 12 Sample Road, thanks", "en")).toMatchObject({type:"address_update", address:{line1:"12 Sample Road"}});
+  });
+});

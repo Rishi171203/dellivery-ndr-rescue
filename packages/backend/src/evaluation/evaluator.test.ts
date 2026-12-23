@@ -25,8 +25,8 @@ function record(
 describe("offline sample evaluation", () => {
   it("matches reattempt details without counting the unconfirmed intention as a rescue", async () => {
     const report = await evaluateDataset(
-      record("reattempt", ["Tomorrow morning"], {
-        gold: { day_offset: 1, slot: "morning" }
+      record("reattempt", ["In 3 days morning"], {
+        gold: { day_offset: 3, slot: "morning" }
       })
     );
 
@@ -144,7 +144,7 @@ describe("offline sample evaluation", () => {
     const report = await evaluateDataset(
       record(
         "address_update",
-        ["house number 42 landmark Central Park, pincode 000000"],
+        ["house number 42 landmark Central Park, pincode 000000", "Yes"],
         {
           gold: {
             line1: "42",
@@ -165,7 +165,7 @@ describe("offline sample evaluation", () => {
 
   it("reports potential rescue classifications outside rescue labels", async () => {
     const report = await evaluateDataset(
-      record("no_promise", ["Please schedule delivery tomorrow morning"])
+      record("no_promise", ["Please schedule delivery in 3 days morning"])
     );
 
     expect(report.scoring.rescue.incorrectRescueClassifications).toBe(1);

@@ -4,7 +4,8 @@ const apiBase = configuredApiBase?.replace(/\/+$/, "") ?? "";
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
+    readonly retryAfterMs?: number
   ) {
     super(message);
     this.name = "ApiError";
@@ -33,7 +34,11 @@ export async function apiRequest<T>(
     } catch {
       message = `Request failed (${response.status})`;
     }
-    throw new ApiError(message, response.status);
+    const retryAfter = response.headers.get("Retry-After");
+    const seconds = retryAfter === null ? NaN : Number(retryAfter);
+    const delay = Number.isFinite(seconds) ? seconds * 1000 :
+      retryAfter ? Date.parse(retryAfter) - Date.now() : NaN;
+    throw new ApiError(message, response.status, Number.isFinite(delay) ? Math.max(0, delay) : undefined);
   }
   return (await response.json()) as T;
 }

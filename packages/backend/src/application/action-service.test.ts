@@ -96,7 +96,8 @@ describe("IdempotentActionService", () => {
     const today = new Date(
       `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}-${parts.find((part) => part.type === "day")?.value}T00:00:00.000Z`
     );
-    today.setUTCDate(today.getUTCDate() + 1);
+    today.setUTCDate(today.getUTCDate() + 3);
+    if (today.getUTCDay() === 0) today.setUTCDate(today.getUTCDate() + 1);
     const scheduledDate = today.toISOString().slice(0, 10);
     const repository = new MemoryConversationRepository();
     const service = new IdempotentActionService(repository, simulator);

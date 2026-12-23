@@ -150,6 +150,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState("");
+  const [dashboardErrors, setDashboardErrors] = useState<Record<string, string>>({});
   const [authNeeded, setAuthNeeded] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -192,6 +193,7 @@ export function App() {
       authNeeded
     ) return;
     let active = true;
+    const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setLoading(true);
       setFailure("");
@@ -241,32 +243,43 @@ export function App() {
         page,
         page_size: 50
       });
-      Promise.all([
-        apiRequest<{ metrics: OpsMetrics }>("/api/ops/metrics", {}, operatorToken),
-        apiRequest<ShipmentListResponse>(`/api/ops/shipments${filters}`, {}, operatorToken),
-        apiRequest<{ jobs: OutreachJob[] }>("/api/ops/outreach/jobs?limit=100", {}, operatorToken)
-      ])
-        .then(([metricResponse, shipmentResponse, jobResponse]) => {
-          if (!active) return;
-          setMetrics(metricResponse.metrics);
-          setShipments(shipmentResponse.shipments);
-          setOutreachJobs(jobResponse.jobs);
-          setTotal(shipmentResponse.total);
-          if (!shipmentResponse.shipments.some((shipment) => shipment.awb === selectedAwb)) {
-            setSelectedAwb(shipmentResponse.shipments[0]?.awb ?? "");
+      setDashboardErrors({});
+      async function loadSection<T>(name: string, path: string, accept: (data: T) => void) {
+        for (let attempt = 0; attempt < 5 && active; attempt += 1) {
+          try {
+            const data = await apiRequest<T>(path, { signal: controller.signal }, operatorToken);
+            if (active) accept(data);
+            return;
+          } catch (error) {
+            if (!active) return;
+            if (error instanceof ApiError && error.status === 503 && attempt < 4) {
+              const delay = Math.min(30_000, Math.max(1000, error.retryAfterMs ?? 2000 * 2 ** attempt));
+              await new Promise<void>(resolve => {
+                const timer = window.setTimeout(done, delay);
+                function done() { window.clearTimeout(timer); controller.signal.removeEventListener("abort", done); resolve(); }
+                controller.signal.addEventListener("abort", done, { once: true });
+              });
+              continue;
+            }
+            if (error instanceof ApiError && error.status === 401) setAuthNeeded(true);
+            setDashboardErrors(current => ({ ...current, [name]: messageText(error) }));
+            return;
           }
-        })
-        .catch((error: unknown) => {
-          if (!active) return;
-          setFailure(messageText(error));
-          if (error instanceof ApiError && error.status === 401) setAuthNeeded(true);
-        })
-        .finally(() => {
-          if (active) setLoading(false);
-        });
+        }
+      }
+      void Promise.all([
+        loadSection<{ metrics: OpsMetrics }>("Metrics", "/api/ops/metrics", data => setMetrics(data.metrics)),
+        loadSection<ShipmentListResponse>("Shipments", `/api/ops/shipments${filters}`, data => {
+          setShipments(data.shipments);
+          setTotal(data.total);
+          if (!data.shipments.some(item => item.awb === selectedAwb)) setSelectedAwb(data.shipments[0]?.awb ?? "");
+        }),
+        loadSection<{ jobs: OutreachJob[] }>("Jobs", "/api/ops/outreach/jobs?limit=100", data => setOutreachJobs(data.jobs))
+      ]).finally(() => { if (active) setLoading(false); });
     }, 140);
     return () => {
       active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [
@@ -384,6 +397,29 @@ export function App() {
     }, 3_000);
     return () => window.clearInterval(timer);
   }, [view, customerConversation?.id, customerConversation?.updatedAt]);
+
+  async function startRescueConversation(awb: string): Promise<void> {
+    if (busy) return;
+    setBusy(true);
+    setFailure("");
+    try {
+      const result = await apiRequest<{ conversation_id: string }>(
+        `/api/ops/shipments/${encodeURIComponent(awb)}/conversation`,
+        { method: "POST", body: "{}" },
+        operatorToken
+      );
+      const detail = await apiRequest<ConversationResponse>(
+        `/api/ops/conversations/${result.conversation_id}`, {}, operatorToken
+      );
+      setSelectedConversation(detail.conversation);
+      setRefreshKey(value => value + 1);
+    } catch (error) {
+      setFailure(messageText(error));
+      if (error instanceof ApiError && error.status === 401) setAuthNeeded(true);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function runOperatorAction(path: string, body: unknown): Promise<void> {
     setBusy(true);
@@ -664,6 +700,12 @@ export function App() {
             </div>
           )}
 
+          {Object.entries(dashboardErrors).map(([section, error]) => (
+            <div className="alert" role="alert" key={section}>
+              {section} could not be loaded. {error}
+              <button type="button" onClick={() => setRefreshKey(value => value + 1)}>Retry</button>
+            </div>
+          ))}
           <section className="metrics-grid" aria-label="Live operations metrics">
             <MetricCard label={status?.tms === "simulator" ? "Fixture shipments" : "NDR shipments"} value={metrics?.totalShipments} detail={status?.tms === "simulator" ? "Loaded from the pilot NDR dataset" : "Loaded from the open NDR feed"} />
             <MetricCard label="Open NDR" value={metrics?.openNdr} detail="Shipments with open NDR status" />
@@ -836,8 +878,12 @@ export function App() {
                     ) : (
                       <div className="empty-detail">
                         <strong>No conversation yet</strong>
-                        <span>Open the customer chat demo to start a local fixture conversation.</span>
-                        <button className="text-button" type="button" onClick={() => setView("customer")}>Open customer demo →</button>
+                        {status?.tms === "real" && selectedShipment.shipmentStatus === "ndr_open" && !selectedShipment.conversationId ? (
+                          <button className="button primary" type="button" disabled={busy || !status}
+                            onClick={() => void startRescueConversation(selectedShipment.awb)}>
+                            {busy ? "Starting conversation…" : "Start rescue conversation"}
+                          </button>
+                        ) : <span>No conversation is available for this shipment.</span>}
                       </div>
                     )}
                   </section>

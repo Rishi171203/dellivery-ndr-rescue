@@ -18,6 +18,7 @@ import {
 } from "../domain/intents.js";
 import {
   missingAddressFields,
+  nextReattemptDate,
   validateReattempt,
   type MissingAddressField
 } from "../domain/validation.js";
@@ -204,6 +205,15 @@ function withOutcome(
   return { ...conversation, outcome };
 }
 
+function addressConfirmationText(language: SupportedLanguage): string {
+  return localized(language, {
+    en: "Please confirm you want this corrected address checked and submitted.",
+    hi: "कृपया पुष्टि करें कि इस सुधारे गए पते की जाँच करके इसे भेजा जाए।",
+    hinglish: "Please confirm karein ki corrected address check karke submit karein.",
+    ta: "திருத்திய முகவரியைச் சரிபார்த்து சமர்ப்பிக்க விரும்புகிறீர்களா என்பதை உறுதிப்படுத்தவும்."
+  });
+}
+
 function mergeAddress(
   previous: ShipmentAddress,
   incoming: Partial<ShipmentAddress>,
@@ -231,37 +241,20 @@ function mergeAddress(
 }
 
 function scheduleMissingText(
-  language: SupportedLanguage,
-  missing: Array<"date" | "slot">
+  language: SupportedLanguage, missing: Array<"date" | "slot">, now: Date
 ): string {
-  const onlyDate = missing.length === 1 && missing[0] === "date";
+  const date = nextReattemptDate(now);
   const onlySlot = missing.length === 1 && missing[0] === "slot";
-  if (language === "hi") {
-    return onlyDate
-      ? "कृपया तारीख बताएं (आज से अगले 3 दिनों के भीतर; रविवार नहीं)।"
-      : onlySlot
-        ? "कृपया सुबह, दोपहर या शाम का समय चुनें।"
-        : "कृपया तारीख (आज से अगले 3 दिनों में, रविवार नहीं) और सुबह, दोपहर या शाम का समय बताएं।";
-  }
-  if (language === "hinglish") {
-    return onlyDate
-      ? "Please date bata dein (aaj se agle 3 din ke andar; Sunday nahi)."
-      : onlySlot
-        ? "Please morning, afternoon, ya evening slot choose karein."
-        : "Please date (aaj se 3 din ke andar, Sunday nahi) aur morning/afternoon/evening slot bata dein.";
-  }
-  if (language === "ta") {
-    return onlyDate
-      ? "தயவுசெய்து தேதியைச் சொல்லுங்கள் (இன்று முதல் 3 நாட்களுக்குள்; ஞாயிறு வேண்டாம்)."
-      : onlySlot
-        ? "காலை, மதியம் அல்லது மாலை நேரத்தைத் தேர்வு செய்யுங்கள்."
-        : "தேதியையும் (இன்று முதல் 3 நாட்களுக்குள்; ஞாயிறு வேண்டாம்), காலை/மதியம்/மாலை நேரத்தையும் சொல்லுங்கள்.";
-  }
-  return onlyDate
-    ? "Please share the date (today through the next 3 days; not Sunday)."
-    : onlySlot
-      ? "Please choose morning, afternoon, or evening."
-      : "Please share the date (today through the next 3 days, not Sunday) and choose morning, afternoon, or evening.";
+  return localized(language, {
+    en: onlySlot ? "Please choose morning, afternoon, or evening." :
+      `Please share the date ${date} if it works for you and choose morning, afternoon, or evening.`,
+    hi: onlySlot ? "कृपया सुबह, दोपहर या शाम का समय चुनें।" :
+      `कृपया तारीख ${date} ठीक हो तो बताएं और सुबह, दोपहर या शाम का समय चुनें।`,
+    hinglish: onlySlot ? "Please morning, afternoon, ya evening slot choose karein." :
+      `Agar ${date} theek hai toh please date aur morning/afternoon/evening slot bata dein.`,
+    ta: onlySlot ? "காலை, மதியம் அல்லது மாலை நேரத்தைத் தேர்வு செய்யுங்கள்." :
+      `${date} ஏற்றதாக இருந்தால் தேதியையும் காலை, மதியம் அல்லது மாலை நேரத்தையும் சொல்லுங்கள்.`
+  });
 }
 
 export function processCustomerMessage(
@@ -288,6 +281,8 @@ export function processCustomerMessage(
     {
       ...(previousAssistantText ? { previousAssistantText } : {}),
       ...(collectingAddress ? { addressCollection: true } : {}),
+      ...(original.state === "awaiting_customer" && original.outcome?.type === "address_corrected" &&
+        previousAssistantText?.split("\n")[0] === addressConfirmationText(language) ? { addressConfirmation: true } : {}),
       ...(policy.additionalOptOutPhrases
         ? { additionalOptOutPhrases: policy.additionalOptOutPhrases }
         : {})
@@ -441,6 +436,14 @@ export function processCustomerMessage(
           confirmed: false,
           address
         });
+        conversation = setState(conversation, "awaiting_customer", now);
+        response = addressConfirmationText(language);
+      }
+      break;
+    }
+    case "address_confirm": {
+      if (original.outcome?.type === "address_corrected" && original.outcome.address &&
+        missingAddressFields(original.outcome.address).length === 0) {
         conversation = setState(conversation, "active", now);
         pendingAction = conversation.outcome;
       }
@@ -460,18 +463,14 @@ export function processCustomerMessage(
           ...(slot ? { slot } : {})
         });
         conversation = setState(conversation, "awaiting_customer", now);
-        response = scheduleMissingText(language, validation.missing);
+        response = scheduleMissingText(language, validation.missing, now);
       } else if (validation.reason) {
         conversation = setState(conversation, "active", now);
-        response =
-          validation.reason === "sunday"
-            ? localized(language, {
-                en: "Sunday reattempts are unavailable. Please choose another allowed day and slot.",
-                hi: "रविवार को डिलीवरी उपलब्ध नहीं है। कृपया कोई दूसरा दिन और समय चुनें।",
-                hinglish: "Sunday delivery available nahi hai. Please doosra allowed day aur slot choose karein.",
-                ta: "ஞாயிற்றுக்கிழமை மறுவிநியோகம் கிடையாது. வேறு நாளையும் நேரத்தையும் தேர்வு செய்யுங்கள்."
-              })
-            : scheduleMissingText(language, ["date"]);
+        conversation = withOutcome(conversation, {
+          type: "reattempt_scheduled", confirmed: false, ...(slot ? { slot } : {})
+        });
+        conversation = setState(conversation, "awaiting_customer", now);
+        response = scheduleMissingText(language, ["date"], now);
       } else {
         conversation = withOutcome(conversation, {
           type: "reattempt_scheduled",
