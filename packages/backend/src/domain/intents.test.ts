@@ -351,3 +351,24 @@ describe("conversation boundary safeguards", () => {
     expect(detectIntent("Address is 12 Sample Road, thanks", "en")).toMatchObject({type:"address_update", address:{line1:"12 Sample Road"}});
   });
 });
+
+it("extracts the landmark name after a redundant proximity label", () => {
+  expect(detectIntent("Address is 12 Sample Road, landmark: near Central Park, pincode 560001", "en"))
+    .toMatchObject({ type: "address_update", address: { landmark: "Central Park", pincode: "560001" } });
+});
+
+describe("pending address field replies", () => {
+  it.each([["houseNumber", "12B"], ["landmark", "Central Library"]] as const)("collects %s only in context", (field, value) => {
+    expect(detectIntent(value, "en", now, { addressCollection: true, addressExpectedField: field }).type).toBe("address_update");
+    expect(detectIntent(value, "en", now).type).toBe("unknown");
+  });
+  it("keeps opt-out and questions ahead of field collection", () => {
+    expect(detectIntent("STOP", "en", now, { addressCollection: true, addressExpectedField: "landmark" }).type).toBe("stop");
+    expect(detectIntent("Can you help?", "en", now, { addressCollection: true, addressExpectedField: "landmark" }).type).not.toBe("address_update");
+  });
+});
+
+it("preserves a supplied flat label and street while separating the landmark", () => {
+  expect(detectIntent("Flat 12B, Sample Road, landmark: Test Library, pincode 560001", "en"))
+    .toMatchObject({ type: "address_update", address: { line1: "Flat 12B, Sample Road", houseNumber: "12B", landmark: "Test Library", pincode: "560001" } });
+});

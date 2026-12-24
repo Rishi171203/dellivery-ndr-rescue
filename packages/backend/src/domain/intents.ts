@@ -27,6 +27,7 @@ export type CustomerIntent =
 export interface IntentContext {
   previousAssistantText?: string;
   addressCollection?: boolean;
+  addressExpectedField?: "houseNumber" | "landmark" | "pincode";
   addressConfirmation?: boolean;
   additionalOptOutPhrases?: readonly string[];
 }
@@ -60,6 +61,7 @@ function extractLandmark(text: string): string | undefined {
     const match = pattern.exec(text);
     if (match?.[1]) {
       const landmark = match[1]
+        .replace(/^(?:near|close\s+to|opposite|behind|beside|next\s+to|ke\s+paas|paas|samne|peeche)\s+/iu, "")
         .replace(/\s+(?:pincode|pin\s*code|பின்குறியீடு|அஞ்சல் குறியீடு|thank you|thanks|please)\s*[:#-]?.*$/iu, "")
         .replace(/\s+\d{6}\s*$/u, "")
         .trim()
@@ -82,21 +84,9 @@ function extractAddressLine(
   if (labeled?.trim()) return cleanAddressLine(labeled);
 
   if (houseMatch?.index !== undefined) {
-    const tail = text.slice(houseMatch.index).replace(
-      /^(?:house|flat|apartment|apt|door|building|block|floor|h\.?no\.?)\s*(?:number|no\b|#)?\s*[:#-]?\s*/iu,
-      ""
-    ).replace(
-      /^ghar\s*(?:number|no\b|#)\s*[:#-]?\s*/iu,
-      ""
-    ).replace(
-      /^(?:मकान|घर|फ्लैट|अपार्टमेंट|दरवाज़ा|दरवाजा|भवन|इमारत)\s*(?:नंबर|नं\.?)?\s*[:#-]?\s*/u,
-      ""
-    ).replace(
-      /^(?:வீட்டு எண்|வீடு எண்|கதவு எண்|அடுக்குமாடி)\s*[:#-]?\s*/u,
-      ""
-    );
+    const tail = text.slice(houseMatch.index);
     const cleaned = cleanAddressLine(tail);
-    if (cleaned) return cleaned;
+    if (cleaned) return cleaned === houseMatch[0].trim() ? (houseMatch[1] ?? cleaned) : cleaned;
   }
 
   const beforeLandmark = text.split(
@@ -417,6 +407,20 @@ export function detectIntent(
   ) {
     if (/[?？]|\b(?:but|however|help|please|still|also|need|can you|could you)\b|लेकिन|मदद|ஆனால்|உதவி/iu.test(value)) return { type: "unknown" };
     return { type: "polite_close" };
+  }
+  if (context.addressCollection && context.addressExpectedField) {
+    const field = context.addressExpectedField;
+    if (field === "houseNumber" && /^[\p{L}]?\d[\p{L}\d/-]{0,14}$/u.test(value)) {
+      return { type: "address_update", address: { houseNumber: value } };
+    }
+    if (field === "pincode" && /^\d{6}$/u.test(value)) {
+      return { type: "address_update", address: { pincode: value } };
+    }
+    if (field === "landmark" && /^[\p{L}\p{M}][\p{L}\p{M} .-]{1,59}$/u.test(value) &&
+      !/\b(?:yes|no|okay|ok|thanks|help|please|cancel|stop|return|not|dont|don.t)\b/iu.test(value) &&
+      !/हाँ|नहीं|धन्यवाद|சரி|இல்லை|நன்றி/u.test(value)) {
+      return { type: "address_update", address: { landmark: value } };
+    }
   }
   return { type: "unknown" };
 }

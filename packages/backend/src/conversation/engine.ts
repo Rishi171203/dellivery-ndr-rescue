@@ -281,6 +281,12 @@ export function processCustomerMessage(
     {
       ...(previousAssistantText ? { previousAssistantText } : {}),
       ...(collectingAddress ? { addressCollection: true } : {}),
+      ...(original.state === "awaiting_customer" && isAddressCollectionPrompt(previousAssistantText ?? "") &&
+        (original.outcome?.type === "address_corrected" || original.outcome?.type === "landmark_collected")
+        ? (() => {
+            const missing = missingAddressFields(original.outcome?.address ?? {});
+            return missing.length === 1 && missing[0] ? { addressExpectedField: missing[0] } : {};
+          })() : {}),
       ...(original.state === "awaiting_customer" && original.outcome?.type === "address_corrected" &&
         previousAssistantText?.split("\n")[0] === addressConfirmationText(language) ? { addressConfirmation: true } : {}),
       ...(policy.additionalOptOutPhrases
