@@ -499,3 +499,93 @@ it("keeps separate conversations for different NDR events on one AWB", async () 
   expect(await repository.list()).toHaveLength(2);
   expect(await repository.getTimeline("SIM-001")).toHaveLength(2);
 });
+
+it("runs real-mode customer demos exclusively through the separate simulator", async () => {
+  const demoSimulator = new NdrTmsSimulator([fixture]);
+  let liveWrites = 0;
+  const app = await buildApp({
+    tmsMode: "real",
+    opsApiToken: operatorToken,
+    demoSimulator,
+    tmsClient: { getNdrContext: async () => { throw new Error("Live lookup must not run"); } },
+    tmsActionExecutor: { execute: async () => { liveWrites++; throw new Error("Live write must not run"); }, reconcile: async () => { liveWrites++; throw new Error("Live reconciliation must not run"); } }
+  });
+  try {
+    const list = await app.inject({ method: "GET", url: "/api/customer/demo-shipments" });
+    expect(list.json().shipments).toEqual([{ awb: fixture.awb, reason: "CUSTOMER_NOT_REACHABLE" }]);
+    const start = await app.inject({ method: "POST", url: "/api/customer/conversations", payload: { awb: fixture.awb } });
+    expect(start.statusCode).toBe(200);
+    const id = start.json().conversation_id as string;
+    const headers = { authorization: "Bearer " + operatorToken };
+    const takeover = await app.inject({ method: "POST", url: "/api/ops/conversations/" + id + "/takeover", headers, payload: {} });
+    expect(takeover.statusCode).toBe(200);
+    const resume = await app.inject({ method: "POST", url: "/api/ops/conversations/" + id + "/resume", headers, payload: {} });
+    expect(resume.statusCode).toBe(200);
+    const message = await app.inject({ method: "POST", url: `/api/customer/conversations/${id}/messages`,
+      payload: { text: "Please reschedule for " + nextReattemptDate(new Date()) + " morning", message_id: "demo-1" } });
+    expect(message.statusCode).toBe(200);
+    expect(message.json().messages[0].text).toContain("Simulator:");
+    expect(demoSimulator.writesApplied).toBe(1);
+    expect(liveWrites).toBe(0);
+    const detail = await app.inject({ method: "GET", url: `/api/customer/conversations/${id}` });
+    expect(detail.statusCode).toBe(200);
+    const unknown = await app.inject({ method: "POST", url: "/api/customer/conversations", payload: { awb: "NOT-A-DEMO-AWB" } });
+    expect(unknown.statusCode).toBe(404);
+  } finally { await app.close(); }
+});
+
+describe("real mode demo operator actions", () => {
+  async function setup() {
+    const repository = new MemoryConversationRepository();
+    const demoSimulator = new NdrTmsSimulator([fixture]);
+    let liveCalls = 0;
+    const fail = async (): Promise<never> => { liveCalls++; throw new Error("Unexpected live call"); };
+    const app = await buildApp({ repository, demoSimulator, tmsMode: "real", opsApiToken: operatorToken,
+      tmsClient: { getNdrContext: fail }, tmsActionExecutor: { execute: fail, reconcile: fail } });
+    const headers = { authorization: "Bearer " + operatorToken };
+    const start = await app.inject({ method: "POST", url: "/api/customer/conversations", payload: { awb: fixture.awb } });
+    expect(start.statusCode).toBe(200);
+    const id = start.json().conversation_id as string;
+    const action = (name: string, payload: object = {}) => app.inject({ method: "POST", url: "/api/ops/conversations/" + id + "/" + name, headers, payload });
+    expect((await action("takeover")).statusCode).toBe(200);
+    return { app, repository, demoSimulator, id, action, liveCalls: () => liveCalls };
+  }
+  it("persists operator replies in the demo", async () => {
+    const t = await setup();
+    try {
+      expect((await t.action("messages", { text: "Synthetic operator reply" })).statusCode).toBe(200);
+      const detail = await t.app.inject({ method: "GET", url: "/api/customer/conversations/" + t.id });
+      expect(detail.json().conversation.messages).toEqual(expect.arrayContaining([expect.objectContaining({ text: "Synthetic operator reply" })]));
+      expect((await t.repository.get(t.id))?.messages.some(m => m.text === "Synthetic operator reply")).toBe(true);
+      expect(t.liveCalls()).toBe(0);
+    } finally { await t.app.close(); }
+  });
+  it("closes a demo conversation", async () => {
+    const t = await setup();
+    try {
+      expect((await t.action("close")).statusCode).toBe(200);
+      expect((await t.repository.get(t.id))?.state).toBe("closed");
+      expect(t.liveCalls()).toBe(0);
+    } finally { await t.app.close(); }
+  });
+  it("reviews a pending outcome with the demo executor", async () => {
+    const t = await setup();
+    try {
+      const current = await t.repository.get(t.id);
+      if (!current) throw new Error("Missing demo conversation");
+      await t.repository.save({ ...current, outcome: { type: "reattempt_scheduled", confirmed: false, scheduledDate: nextReattemptDate(new Date()), slot: "morning" } }, current.version);
+      expect((await t.action("review", { decision: "approve" })).statusCode).toBe(200);
+      expect(t.demoSimulator.writesApplied).toBe(1);
+      expect(t.liveCalls()).toBe(0);
+    } finally { await t.app.close(); }
+  });
+  it("rejects unknown customer conversation IDs", async () => {
+    const t = await setup();
+    try {
+      const id = "00000000-0000-4000-8000-000000000001";
+      expect((await t.app.inject({ method: "GET", url: "/api/customer/conversations/" + id })).statusCode).toBe(404);
+      expect((await t.app.inject({ method: "POST", url: "/api/customer/conversations/" + id + "/messages", payload: { text: "Hello", message_id: "unknown" } })).statusCode).toBe(404);
+      expect(t.liveCalls()).toBe(0);
+    } finally { await t.app.close(); }
+  });
+});

@@ -17,7 +17,7 @@ import type { TmsActionExecutor } from "../integrations/tms/action-executor.js";
 import { UnconfiguredTmsActionExecutor } from "../integrations/tms/action-executor.js";
 import type { AddressValidator } from "../domain/validation.js";
 import type { NdrTmsSimulator } from "../integrations/tms/simulator.js";
-import { ConversationService } from "../application/conversation-service.js";
+import { ConversationService, stableNdrConversationId } from "../application/conversation-service.js";
 import { IdempotentActionService } from "../application/action-service.js";
 import { OpsFeedLoadingError, OpsService } from "../application/ops-service.js";
 import { BrandConfigurationService } from "../application/brand-config-service.js";
@@ -32,6 +32,7 @@ export interface BuildAppOptions {
   tmsActionExecutor?: TmsActionExecutor;
   addressValidator?: AddressValidator;
   simulator?: NdrTmsSimulator;
+  demoSimulator?: NdrTmsSimulator;
   ndrFeedClient?: NdrFeedClient;
   opsShipmentFeed?: OpsShipmentFeedClient;
   optOutRecorder?: {
@@ -85,6 +86,35 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   ...(options.optOutRecorder ? { optOutRecorder: options.optOutRecorder } : {})
 });
 
+
+  const demoSimulator = options.demoSimulator;
+  const demoConversations = demoSimulator
+    ? new ConversationService(repository, {
+        getNdrContext: async (awb, key) => ({
+          ...await demoSimulator.getNdrContext(awb, key),
+          tenantScopeId: "customer-demo"
+        })
+      }, undefined, {
+        actions: new IdempotentActionService(repository, demoSimulator),
+        addressValidator: demoSimulator,
+        optOutRecorder: demoSimulator,
+        brandConfigurations
+      })
+    : undefined;
+
+  const demoShipments: Array<{ awb: string; reason: string }> = [];
+  const demoConversationIds = new Set<string>();
+  if (demoSimulator) {
+    let cursor: string | undefined;
+    do {
+      const page = await demoSimulator.listNdrEvents(cursor);
+      for (const event of page.items) {
+        demoShipments.push({ awb: event.awb, reason: event.reason });
+        demoConversationIds.add(stableNdrConversationId(event.awb, event.id, "customer-demo"));
+      }
+      cursor = page.nextCursor;
+    } while (cursor);
+  }
 
   const operations = new OpsService(
     conversations,
@@ -196,6 +226,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await registerOperationsRoutes(app, {
     operations,
     conversations,
+    ...(demoSimulator && demoConversations ? { demoConversations, demoShipments, demoConversationIds } : {}),
     actions: actionService,
     brandConfigurations,
     operatorId,

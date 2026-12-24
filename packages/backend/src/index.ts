@@ -50,6 +50,10 @@ async function main(): Promise<void> {
           )
         : undefined;
 
+    const demoSimulator = config.TMS_MODE === "real"
+      ? await NdrTmsSimulator.fromFile(fileURLToPath(new URL("../../../fixtures/demo-ndr-events.jsonl", import.meta.url)))
+      : undefined;
+
     let liveTms: DelliveryReadClient | undefined;
 
     if (config.TMS_MODE === "real") {
@@ -68,6 +72,7 @@ async function main(): Promise<void> {
 
     app = await buildApp({
       repository,
+      ...(demoSimulator ? { demoSimulator } : {}),
       tmsClient,
       tmsActionExecutor,
       ...(simulator

@@ -142,6 +142,9 @@ export function App() {
   const [timeline, setTimeline] = useState<ShipmentTimelineEvent[]>([]);
   const [operatorMessage, setOperatorMessage] = useState("");
   const [customerAwb, setCustomerAwb] = useState("");
+  const [demoState, setDemoState] = useState<"loading" | "ready" | "error">("loading");
+  const [demoRetry, setDemoRetry] = useState(0);
+  const [demoShipments, setDemoShipments] = useState<Array<{ awb: string; reason: string }>>([]);
   const [customerMessage, setCustomerMessage] = useState("");
   const [customerConversation, setCustomerConversation] =
     useState<OpsConversation | null>(null);
@@ -521,6 +524,18 @@ export function App() {
     setBrandSuccess("");
   }
 
+  useEffect(() => {
+    if (view !== "customer" || status?.tms !== "real") return;
+    let active = true;
+    setDemoState("loading");
+    setDemoShipments([]);
+    setCustomerAwb("");
+    void apiRequest<{ shipments: Array<{ awb: string; reason: string }> }>("/api/customer/demo-shipments")
+      .then((response) => { if (active) { setDemoShipments(response.shipments); setDemoState("ready"); } })
+      .catch(() => { if (active) setDemoState("error"); });
+    return () => { active = false; };
+  }, [view, status?.tms, demoRetry]);
+
   async function loadCustomerConversation(id: string): Promise<void> {
     const response = await apiRequest<ConversationResponse>(
       `/api/customer/conversations/${id}`
@@ -543,6 +558,22 @@ export function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function runDemoOperatorAction(action: string, body: unknown = {}): Promise<void> {
+    if (!customerConversation || busy) return;
+    setBusy(true);
+    setFailure("");
+    try {
+      await apiRequest(`/api/ops/conversations/${customerConversation.id}/${action}`,
+        { method: "POST", body: JSON.stringify(body) }, operatorToken);
+      await loadCustomerConversation(customerConversation.id);
+      setRefreshKey((value) => value + 1);
+      if (action === "messages") setOperatorMessage("");
+    } catch (error) {
+      setFailure(messageText(error));
+      if (error instanceof ApiError && error.status === 401) setAuthNeeded(true);
+    } finally { setBusy(false); }
   }
 
   async function sendCustomerMessage(event: React.FormEvent<HTMLFormElement>) {
@@ -1278,18 +1309,27 @@ export function App() {
             </div>
             <span className="demo-pill">NOT WHATSAPP</span>
           </div>
+          <div className="simulator-banner" role="status"><strong>SIMULATED DEMO — NO LIVE TMS UPDATE</strong></div>
           <div className="customer-chat panel">
             {!customerConversation ? (
               <div className="chat-start">
                 <span className="chat-brand-symbol">D</span>
                 <h2>Start a delivery conversation</h2>
-                <p>Enter an AWB from the local pilot dataset. The conversation uses its available NDR and language context.</p>
+                <p>Select a demo shipment or enter an AWB from the simulator fixture.</p>
                 <form onSubmit={(event) => void startCustomerChat(event)}>
                   <label htmlFor="customer-awb">Shipment AWB</label>
                   <div className="inline-form">
-                    <input id="customer-awb" value={customerAwb} onChange={(event) => setCustomerAwb(event.target.value)} required />
-                    <button className="button primary" disabled={busy || !customerAwb.trim()} type="submit">Start chat</button>
+                    {status?.tms === "real" ? (
+                      <select id="customer-awb" disabled={demoState !== "ready" || !demoShipments.length} value={customerAwb} onChange={(event) => setCustomerAwb(event.target.value)} required>
+                        <option value="">{demoState === "loading" ? "Loading demo shipments…" : demoState === "error" ? "Demo shipments unavailable" : demoShipments.length ? "Select a demo shipment" : "No demo shipments available"}</option>
+                        {demoShipments.map((shipment) => <option key={shipment.awb} value={shipment.awb}>{shipment.awb} · {shipment.reason}</option>)}
+                      </select>
+                    ) : (
+                      <input id="customer-awb" value={customerAwb} onChange={(event) => setCustomerAwb(event.target.value)} required />
+                    )}
+                    <button className="button primary" disabled={busy || !customerAwb.trim() || (status?.tms === "real" && (demoState !== "ready" || !demoShipments.some(item => item.awb === customerAwb)))} type="submit">Start chat</button>
                   </div>
+                  {status?.tms === "real" && demoState === "error" && <button className="text-button" type="button" onClick={() => setDemoRetry(value => value + 1)}>Retry loading demo shipments</button>}
                 </form>
               </div>
             ) : (
@@ -1306,6 +1346,20 @@ export function App() {
                 {customerConversation.state === "opted_out" && (
                   <p className="chat-handoff">You have opted out. No further automated messages will be sent.</p>
                 )}
+                <section className="operator-controls" aria-label="Demo operator controls">
+                  <h3>Operator controls</h3>
+                  {["new", "active", "awaiting_customer"].includes(customerConversation.state) && (
+                    <button className="button subtle" disabled={busy} type="button" onClick={() => void runDemoOperatorAction("takeover")}>Take over</button>
+                  )}
+                  {customerConversation.state === "human_takeover" && customerConversation.ownerOperatorId === status?.operatorId && (
+                    <div className="action-row">
+                      <button className="button subtle" disabled={busy} type="button" onClick={() => void runDemoOperatorAction("resume")}>Resume</button>
+                      <button className="button subtle" disabled={busy} type="button" onClick={() => void runDemoOperatorAction("close")}>Close</button>
+                      <input aria-label="Demo operator reply" value={operatorMessage} onChange={(event) => setOperatorMessage(event.target.value)} />
+                      <button className="button primary" disabled={busy || !operatorMessage.trim()} type="button" onClick={() => void runDemoOperatorAction("messages", { text: operatorMessage.trim() })}>Reply as operator</button>
+                    </div>
+                  )}
+                </section>
                 <form className="customer-reply" onSubmit={(event) => void sendCustomerMessage(event)}>
                   <label htmlFor="customer-message">Your message</label>
                   <div className="inline-form">

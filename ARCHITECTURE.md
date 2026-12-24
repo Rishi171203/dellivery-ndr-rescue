@@ -37,3 +37,12 @@ The operations console uses the backend for shipment, conversation and brand dat
 Real TMS write operations require official endpoint, payload, response and idempotency specifications. No real write success or customer contact is implied by a simulator result. Offline evaluation uses an unconfigured action executor and reports confirmed rescues separately from matching proposals.
 
 The local walkthrough and verification commands are in README.md.
+
+## Customer demo isolation
+
+In real TMS mode, the backend loads a separate simulator from the bundled
+synthetic fixture. A separate conversation service uses that simulator for
+lookups, validation and actions. Demo conversation IDs use their own scope and
+history is stored in the configured conversation repository. The live read
+adapter and its action executor remain separate. Simulator state is held in
+process memory, and no external customer messages are sent.

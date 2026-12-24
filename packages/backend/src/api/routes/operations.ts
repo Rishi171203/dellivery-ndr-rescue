@@ -39,6 +39,9 @@ import { TmsRequestError } from "../../integrations/tms/request-policy.js";
 interface OperationsRouteOptions {
   operations: OpsService;
   conversations: ConversationService;
+  demoShipments?: Array<{ awb: string; reason: string }>;
+  demoConversationIds?: Set<string>;
+  demoConversations?: ConversationService;
   actions: IdempotentActionService;
   brandConfigurations: BrandConfigurationService;
   tmsMode: "simulator" | "real" | "unconfigured";
@@ -341,7 +344,7 @@ export async function registerOperationsRoutes(
       const parsedBody = OperatorRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const takeover = await options.conversations.takeOverConversation(
+        const takeover = await (options.demoConversations && await isDemoConversation(request.params.id) ? options.demoConversations : options.conversations).takeOverConversation(
           request.params.id,
           options.operatorId
         );
@@ -364,7 +367,7 @@ export async function registerOperationsRoutes(
       const parsedBody = OperatorRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const conversation = await options.conversations.resumeConversation(
+        const conversation = await (options.demoConversations && await isDemoConversation(request.params.id) ? options.demoConversations : options.conversations).resumeConversation(
           request.params.id,
           options.operatorId
         );
@@ -387,7 +390,7 @@ export async function registerOperationsRoutes(
       const parsedBody = OperatorRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const conversation = await options.conversations.closeConversation(
+        const conversation = await (options.demoConversations && await isDemoConversation(request.params.id) ? options.demoConversations : options.conversations).closeConversation(
           request.params.id,
           options.operatorId
         );
@@ -410,7 +413,7 @@ export async function registerOperationsRoutes(
       const parsedBody = OperatorRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const response = await options.conversations.sendReminder(
+        const response = await (options.demoConversations && await isDemoConversation(request.params.id) ? options.demoConversations : options.conversations).sendReminder(
           request.params.id,
           options.operatorId
         );
@@ -433,7 +436,7 @@ export async function registerOperationsRoutes(
       const parsedBody = OperatorMessageRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const conversation = await options.conversations.sendOperatorMessage(
+        const conversation = await (options.demoConversations && await isDemoConversation(request.params.id) ? options.demoConversations : options.conversations).sendOperatorMessage(
           request.params.id,
           options.operatorId,
           parsedBody.data.text
@@ -457,7 +460,9 @@ export async function registerOperationsRoutes(
       const parsedBody = OutcomeReviewRequestSchema.safeParse(request.body);
       if (!parsedBody.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const conversation = await options.conversations.reviewOutcome(
+        const service = options.demoConversations && await isDemoConversation(request.params.id)
+          ? options.demoConversations : options.conversations;
+        const conversation = await service.reviewOutcome(
           request.params.id,
           options.operatorId,
           parsedBody.data.decision
@@ -486,14 +491,26 @@ export async function registerOperationsRoutes(
     }
   );
 
+  const demoConversations = options.demoConversations ?? (options.tmsMode === "simulator" ? options.conversations : undefined);
+
+  app.get("/api/customer/demo-shipments", async (_request, reply) => {
+    if (!options.demoShipments) return reply.code(503).send({ error: "Demo fixtures unavailable" });
+    return { shipments: options.demoShipments };
+  });
+
+  const isDemoConversation = async (id: string): Promise<boolean> => {
+    if (options.demoConversationIds) return options.demoConversationIds.has(id);
+    return options.tmsMode === "simulator";
+  };
+
   app.post("/api/customer/conversations", async (request, reply) => {
-    if (options.tmsMode !== "simulator") {
+    if (!demoConversations) {
       return reply.code(503).send({ error: "Customer demo chat is simulator-only" });
     }
     const parsed = CustomerChatStartRequestSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: "Invalid request" });
     try {
-      const created = await options.conversations.create(parsed.data.awb, "");
+      const created = await demoConversations.create(parsed.data.awb, "");
       const validated = CustomerChatStartResponseSchema.safeParse(created);
       if (!validated.success) return reply.code(500).send({ error: "Unable to start chat" });
       return validated.data;
@@ -508,12 +525,13 @@ export async function registerOperationsRoutes(
   app.get<{ Params: { id: string } }>(
     "/api/customer/conversations/:id",
     async (request, reply) => {
-      if (options.tmsMode !== "simulator") {
+      if (!demoConversations) {
         return reply.code(503).send({ error: "Customer demo chat is simulator-only" });
       }
       if (!validateUuid(request.params.id)) {
         return reply.code(400).send({ error: "Invalid conversation id" });
       }
+      if (!(await isDemoConversation(request.params.id))) return reply.code(404).send({ error: "Conversation not found" });
       const conversation = await options.operations.conversation(request.params.id);
       if (!conversation) return reply.code(404).send({ error: "Conversation not found" });
       const parsed = OpsConversationResponseSchema.safeParse({ conversation });
@@ -525,7 +543,7 @@ export async function registerOperationsRoutes(
   app.post<{ Params: { id: string } }>(
     "/api/customer/conversations/:id/messages",
     async (request, reply) => {
-      if (options.tmsMode !== "simulator") {
+      if (!demoConversations) {
         return reply.code(503).send({ error: "Customer demo chat is simulator-only" });
       }
       if (!validateUuid(request.params.id)) {
@@ -534,7 +552,8 @@ export async function registerOperationsRoutes(
       const parsed = CustomerChatMessageRequestSchema.safeParse(request.body);
       if (!parsed.success) return reply.code(400).send({ error: "Invalid request" });
       try {
-        const response = await options.conversations.sendMessage(
+        if (!(await isDemoConversation(request.params.id))) return reply.code(404).send({ error: "Conversation not found" });
+        const response = await demoConversations.sendMessage(
           request.params.id,
           parsed.data.text,
           parsed.data.message_id

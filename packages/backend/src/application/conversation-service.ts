@@ -922,7 +922,7 @@ function timelineEvent(
   };
 }
 
-function stableNdrConversationId(
+export function stableNdrConversationId(
   awb: string,
   ndrEventId: string,
   tenantScopeId?: string

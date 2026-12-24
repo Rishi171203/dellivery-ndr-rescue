@@ -152,3 +152,16 @@ The backend coalesces concurrent feed loads and caches successful results for 15
 7. Minutes 18-20: Explain real read-only TMS support, simulator execution and the missing official write contracts.
 
 For verification run npm test, npm run typecheck and npm run build. Run npm run test:postgres only with the dedicated isolated test database described above.
+
+## Customer chat demo in real TMS mode
+
+The Customer chat demo uses the synthetic shipment in
+`fixtures/demo-ndr-events.jsonl` when the live TMS adapter is active.
+Select the listed demo shipment, start the chat, and send a message.
+Operator controls in the chat panel support takeover, replies, resume and close.
+The demo displays **SIMULATED DEMO — NO LIVE TMS UPDATE**. Its action executor
+uses the simulator only. Real shipments remain in the Shipments view.
+
+Conversation history uses the configured repository. Simulator state is local
+to the backend process. Real TMS writes and customer message delivery remain
+unsupported. The bundled demo fixture currently contains one English shipment.
