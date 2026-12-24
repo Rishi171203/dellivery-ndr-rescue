@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.js";
 import { defaultBrandConfiguration } from "@dellivery/shared";
+import { nextReattemptDate } from "../../domain/validation.js";
 import { MemoryConversationRepository } from "../../persistence/memory-repository.js";
 import { NdrTmsSimulator } from "../../integrations/tms/simulator.js";
 import type { SimulatorFixtureRow } from "../../integrations/tms/simulator.js";
@@ -79,7 +80,7 @@ describe("operations and customer demo routes", () => {
     expect(start.statusCode).toBe(200);
     const conversationId = start.json<{ conversation_id: string }>().conversation_id;
     const message = {
-      text: "Please reschedule in 3 days morning",
+      text: "Please reschedule for " + nextReattemptDate(new Date()) + " morning",
       message_id: "customer-message-1"
     };
 

@@ -9,6 +9,7 @@ import { UnconfiguredTmsActionExecutor } from "../integrations/tms/action-execut
 import { MemoryConversationRepository } from "../persistence/memory-repository.js";
 import { IdempotentActionService } from "./action-service.js";
 import { NdrTmsSimulator } from "../integrations/tms/simulator.js";
+import { nextReattemptDate } from "../domain/validation.js";
 
 class CountingExecutor implements TmsActionExecutor {
   calls = 0;
@@ -87,18 +88,7 @@ describe("IdempotentActionService", () => {
     const firstPage = await simulator.listNdrEvents();
     const awb = firstPage.items[0]?.awb;
     expect(awb).toBeDefined();
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Kolkata",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).formatToParts(new Date());
-    const today = new Date(
-      `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}-${parts.find((part) => part.type === "day")?.value}T00:00:00.000Z`
-    );
-    today.setUTCDate(today.getUTCDate() + 3);
-    if (today.getUTCDay() === 0) today.setUTCDate(today.getUTCDate() + 1);
-    const scheduledDate = today.toISOString().slice(0, 10);
+    const scheduledDate = nextReattemptDate(new Date());
     const repository = new MemoryConversationRepository();
     const service = new IdempotentActionService(repository, simulator);
     const request = {

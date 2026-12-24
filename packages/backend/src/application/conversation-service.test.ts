@@ -15,6 +15,7 @@ import {
 import { IdempotentActionService } from "./action-service.js";
 import { BrandConfigurationService } from "./brand-config-service.js";
 import { UnconfiguredTmsActionExecutor } from "../integrations/tms/action-executor.js";
+import { nextReattemptDate } from "../domain/validation.js";
 
 const fixturePath = fileURLToPath(
   new URL("../../../../fixtures/test/ndr-events.jsonl", import.meta.url)
@@ -81,7 +82,7 @@ describe("connected simulator conversation workflow", () => {
     const created = await service.create(event?.awb ?? "", "");
     const response = await service.sendMessage(
       created.conversation_id,
-      "Please reschedule in 3 days morning",
+      "Please reschedule for " + nextReattemptDate(new Date()) + " morning",
       "customer-message-1"
     );
     const conversation = await service.getConversation(created.conversation_id);
@@ -146,7 +147,7 @@ describe("connected simulator conversation workflow", () => {
 
     const reattempt = await service.sendMessage(
       created.conversation_id,
-      "Please reschedule in 3 days morning",
+      "Please reschedule for " + nextReattemptDate(new Date()) + " morning",
       "retry-request"
     );
     const conversation = await service.getConversation(created.conversation_id);
